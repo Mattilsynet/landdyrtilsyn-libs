@@ -3,6 +3,9 @@ name = "lib-mt-ansatte"
 version = "0.1.0"
 edition = "2024"
 
+[lints]
+workspace = true
+
 [dependencies]
 async-nats = { workspace = true }
 futures-util = "0.3"

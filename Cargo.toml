@@ -3,13 +3,16 @@ members = ["lib-keycloak-client", "lib-auth", "lib-google-cloud-storage", "lib-s
 resolver = "3"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "forbid"  # Disallow unsafe code
+missing_docs = "warn"   # Warn if public items lack documentation
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"
 
 [workspace.lints.clippy]
 enum_glob_use = "deny"
+pedantic = "warn"       # Enable Clippy’s strictest rules
+unwrap_used = "deny"    # Disallow `unwrap()`
 
 [workspace.dependencies]
 async-nats = "0.53.0"
@@ -29,6 +32,3 @@ bytes = "1.12.2"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
 
 base64 = "0.23.1"
-
-# RUSTSEC-2026-0099, RUSTSEC-2026-0382
-rustls-webpki = "0.103.17"

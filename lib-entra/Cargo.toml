@@ -3,6 +3,9 @@ name = "lib-entra"
 version = "0.1.0"
 edition = "2024"
 
+[lints]
+workspace = true
+
 [features]
 default = ["delegated_permissions", "application_permissions"]
 delegated_permissions = []

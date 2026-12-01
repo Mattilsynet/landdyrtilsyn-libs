@@ -3,6 +3,9 @@ name = "lib-keycloak-client"
 version = "0.1.0"
 edition = "2024"
 
+[lints]
+workspace = true
+
 [dependencies]
 reqwest = { workspace = true, features = ["json","rustls", "form", "http2"], default-features = false }
 reqwest-retry = { workspace = true }
