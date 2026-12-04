@@ -102,6 +102,11 @@ impl SlackNotifier {
         }
     }
 
+    /// Sender en feilmelding med attachment til webhook-URL-en.
+    ///
+    /// # Errors
+    /// `reqwest`-feil ved nettverksfeil, ikke-2xx-status eller feil i webhook-svaret
+    /// (`error_for_status`).
     pub async fn send_message_with_attachment(
         &self,
         app: &str,

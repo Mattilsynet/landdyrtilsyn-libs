@@ -84,6 +84,12 @@ impl MtAnsatte {
     }
 
     /// Nyeste post for ansatten på tvers av enheter.
+    ///
+    /// # Errors
+    /// [`Error::InvalidId`] når `employee_id` er tom eller inneholder ugyldige tegn,
+    /// [`Error::Stream`] når strømmen ikke kan hentes,
+    /// [`Error::Message`] når oppslag av siste melding feiler,
+    /// [`Error::Payload`] når payload ikke kan deserialiseres.
     pub async fn ansatt(&self, employee_id: &str) -> Result<Option<Ansatt>> {
         let filter = format!("{SUBJECT_PREFIX}.*.{}", gyldig_token(employee_id)?);
         let stream = self.jetstream.get_stream(STREAM).await?;
@@ -93,6 +99,10 @@ impl MtAnsatte {
         }
     }
 
+    /// `display_name` for ansatten, eller `None`.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`ansatt`].
     pub async fn ansatt_navn(&self, employee_id: &str) -> Result<Option<String>> {
         Ok(self
             .ansatt(employee_id)
@@ -102,6 +112,13 @@ impl MtAnsatte {
 
     /// `department` hos en ansatt på enheten. Tomme meldinger er ansatte som
     /// har flyttet ut, og hoppes over.
+    ///
+    /// # Errors
+    /// [`Error::InvalidId`] når `departement_id` er ugyldig,
+    /// [`Error::Stream`] når strømmen ikke kan hentes,
+    /// [`Error::Subjects`] når subject-listing feiler,
+    /// [`Error::Message`] når oppslag av siste melding feiler,
+    /// [`Error::Payload`] når payload ikke kan deserialiseres.
     pub async fn enhet_navn(&self, departement_id: &str) -> Result<Option<String>> {
         let filter = format!("{SUBJECT_PREFIX}.{}.*", gyldig_token(departement_id)?);
         let stream = self.jetstream.get_stream(STREAM).await?;
@@ -122,6 +139,12 @@ impl MtAnsatte {
     }
 
     /// Aktive ansatte, med nyeste post per ansatt, sortert på ansattnummer.
+    ///
+    /// # Errors
+    /// [`Error::Stream`] når strømmen ikke kan hentes,
+    /// [`Error::Subjects`] når subject-listing feiler,
+    /// [`Error::Message`] når oppslag av siste melding feiler,
+    /// [`Error::Payload`] når en payload ikke kan deserialiseres.
     pub async fn alle_ansatte(&self) -> Result<Vec<Ansatt>> {
         let stream = self.jetstream.get_stream(STREAM).await?;
         let subjects: Vec<String> = stream
@@ -166,6 +189,9 @@ impl MtAnsatte {
     }
 
     /// Aktive ansatte som står på koststedet.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`alle_ansatte`].
     pub async fn ansatte_paa_koststed(&self, koststed: &str) -> Result<Vec<Ansatt>> {
         Ok(self
             .alle_ansatte()
@@ -176,6 +202,9 @@ impl MtAnsatte {
     }
 
     /// Aktive ansatte på avdelingen og seksjonene under den.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`alle_ansatte`].
     pub async fn ansatte_i_avdeling(&self, avdeling: &str) -> Result<Vec<Ansatt>> {
         Ok(self
             .alle_ansatte()
@@ -188,6 +217,9 @@ impl MtAnsatte {
     /// Aktive ansatte på koststedet som er leder (`extensionAttribute8`) for
     /// en annen aktiv ansatt på koststedet, eller, for en avdeling, på en
     /// seksjon under den. Entydig leder gir ett treff.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`alle_ansatte`].
     pub async fn ledere_for_koststed(&self, koststed: &str) -> Result<Vec<Ansatt>> {
         let ansatte = self.alle_ansatte().await?;
         let er_avdeling = avdelingskode(koststed).as_deref() == Some(koststed);
@@ -218,6 +250,9 @@ impl MtAnsatte {
     }
 
     /// Koststeder med aktive ansatte, sortert på kode.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`alle_ansatte`].
     pub async fn enheter(&self) -> Result<Vec<Enhet>> {
         let mut enheter = BTreeMap::new();
         for ansatt in self.alle_ansatte().await? {
@@ -275,7 +310,7 @@ mod tests {
             },
             "ignoredField": "verdi",
         }))
-        .unwrap();
+        .expect("testdata er gyldig json for ansattpost");
 
         assert_eq!(ansatt.account_enabled, Some(true));
         assert_eq!(ansatt.display_name.as_deref(), Some("Test Person"));
@@ -291,7 +326,8 @@ mod tests {
 
     #[test]
     fn manglende_felter_gir_none() {
-        let ansatt: Ansatt = serde_json::from_value(serde_json::json!({})).unwrap();
+        let ansatt: Ansatt =
+            serde_json::from_value(serde_json::json!({})).expect("tom json gir default-ansatt");
         assert_eq!(ansatt, Ansatt::default());
     }
 

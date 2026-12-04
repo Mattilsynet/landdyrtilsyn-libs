@@ -7,6 +7,10 @@ pub struct Personnummer(String);
 
 impl Personnummer {
     /// Lag et validert personnummer.
+    ///
+    /// # Errors
+    /// `Err("ugyldig personnummer")` når nummeret ikke har 11 sifre eller ikke passerer
+    /// K1/K2-kontrollsifrene.
     pub fn new(pnr: impl Into<String>) -> Result<Self, &'static str> {
         let pnr = pnr.into();
         if !Self::valider(&pnr) {
@@ -28,7 +32,10 @@ impl Personnummer {
             return false;
         }
 
-        let d: Vec<u32> = fnr.chars().map(|c| c.to_digit(10).unwrap()).collect();
+        let d: Vec<u32> = fnr
+            .chars()
+            .map(|c| c.to_digit(10).expect("sifre er validert som ascii"))
+            .collect();
 
         // k1-sjekk: 10 første sifre
         let weights1 = [3, 7, 6, 1, 8, 9, 4, 5, 2, 1];

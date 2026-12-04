@@ -10,9 +10,10 @@ unsafe_code = "forbid"  # Disallow unsafe code
 unused_dependencies = "deny"
 
 [workspace.lints.clippy]
-enum_glob_use = "deny"
-pedantic = "warn"       # Enable Clippy’s strictest rules
-unwrap_used = "deny"    # Disallow `unwrap()`
+enum_glob_use = "deny"       # Disallow `use`-glob imports on enums
+unwrap_used = "deny"         # Disallow `unwrap()`
+missing_errors_doc = "warn"  # Require `# Errors` on public `Result`-returning items
+unused_async = "warn"        # Flag `async fn` with no `.await`
 
 [workspace.dependencies]
 async-nats = "0.53.0"

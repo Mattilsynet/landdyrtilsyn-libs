@@ -176,7 +176,7 @@ mod tests {
 
     fn tidspunkt() -> DateTime<Utc> {
         DateTime::parse_from_rfc3339("2026-08-27T10:00:00Z")
-            .unwrap()
+            .expect("gyldig RFC3339-tidspunkt")
             .with_timezone(&Utc)
     }
 
@@ -199,9 +199,13 @@ mod tests {
             (AdminCommandUtfallV1::Fullfort, "fullfort"),
             (AdminCommandUtfallV1::Feilet, "feilet"),
         ] {
-            assert_eq!(serde_json::to_value(utfall).unwrap(), json!(forventet));
             assert_eq!(
-                serde_json::from_value::<AdminCommandUtfallV1>(json!(forventet)).unwrap(),
+                serde_json::to_value(utfall).expect("serialisering av utfall skal lykkes"),
+                json!(forventet)
+            );
+            assert_eq!(
+                serde_json::from_value::<AdminCommandUtfallV1>(json!(forventet))
+                    .expect("deserialisering av utfall skal lykkes"),
                 utfall
             );
         }
@@ -215,14 +219,19 @@ mod tests {
             operasjoner: Vec::new(),
         };
 
-        let value = serde_json::to_value(&response).unwrap();
+        let value =
+            serde_json::to_value(&response).expect("serialisering av sak-response skal lykkes");
         assert_eq!(value.get("fakta"), Some(&serde_json::Value::Null));
         assert_eq!(
-            value.get("identitet").unwrap().get("arkiv_id"),
+            value
+                .get("identitet")
+                .expect("identitet-felt finnes")
+                .get("arkiv_id"),
             Some(&serde_json::Value::Null)
         );
         assert_eq!(
-            serde_json::from_value::<AdminSakResponseV1>(value).unwrap(),
+            serde_json::from_value::<AdminSakResponseV1>(value)
+                .expect("deserialisering av sak-response skal lykkes"),
             response
         );
     }
@@ -247,7 +256,7 @@ mod tests {
             updated_at: tidspunkt(),
         };
 
-        let uten = serde_json::to_value(&dokument).unwrap();
+        let uten = serde_json::to_value(&dokument).expect("serialisering av dokument skal lykkes");
         assert_eq!(uten.get("felter"), Some(&serde_json::Value::Null));
 
         let tom = AdminDokumentV1 {
@@ -255,7 +264,9 @@ mod tests {
             ..dokument.clone()
         };
         assert_eq!(
-            serde_json::to_value(&tom).unwrap().get("felter"),
+            serde_json::to_value(&tom)
+                .expect("serialisering av tom dokument skal lykkes")
+                .get("felter"),
             Some(&json!([]))
         );
 
@@ -327,26 +338,39 @@ mod tests {
             }],
         };
 
-        let value = serde_json::to_value(&response).unwrap();
-        let fakta = value.get("fakta").unwrap();
+        let value =
+            serde_json::to_value(&response).expect("serialisering av sak-response skal lykkes");
+        let fakta = value.get("fakta").expect("fakta-felt finnes");
         assert_eq!(
-            fakta.get("opprettelse_saksbehandler_id").unwrap(),
+            fakta
+                .get("opprettelse_saksbehandler_id")
+                .expect("opprettelse_saksbehandler_id-felt finnes"),
             &json!("A")
         );
-        assert_eq!(fakta.get("oensket_saksansvarlig_id").unwrap(), &json!("B"));
         assert_eq!(
-            fakta.get("naavaerende_saksansvarlig_id").unwrap(),
+            fakta
+                .get("oensket_saksansvarlig_id")
+                .expect("oensket_saksansvarlig_id-felt finnes"),
+            &json!("B")
+        );
+        assert_eq!(
+            fakta
+                .get("naavaerende_saksansvarlig_id")
+                .expect("naavaerende_saksansvarlig_id-felt finnes"),
             &json!("C")
         );
         assert_eq!(
-            fakta.get("journalposter").unwrap()[0]
+            fakta
+                .get("journalposter")
+                .expect("journalposter-felt finnes")[0]
                 .get("saksbehandler_id")
-                .unwrap(),
+                .expect("saksbehandler_id-felt finnes"),
             &json!("D")
         );
 
         assert_eq!(
-            serde_json::from_value::<AdminSakResponseV1>(value).unwrap(),
+            serde_json::from_value::<AdminSakResponseV1>(value)
+                .expect("deserialisering av sak-response skal lykkes"),
             response
         );
     }
@@ -383,8 +407,9 @@ mod tests {
             "operasjoner": []
         });
 
-        let parsed: AdminSakResponseV1 = serde_json::from_value(value).unwrap();
-        let fakta = parsed.fakta.unwrap();
+        let parsed: AdminSakResponseV1 =
+            serde_json::from_value(value).expect("deserialisering av sak-response skal lykkes");
+        let fakta = parsed.fakta.expect("svar har fakta");
         assert_eq!(fakta.tilstand, "ukjent_historisk_tilstand");
         assert_eq!(fakta.tilgangskode.as_deref(), Some(""));
         assert_eq!(parsed.identitet.arkiv_id.as_deref(), Some(""));
@@ -423,15 +448,20 @@ mod tests {
             }],
         };
 
-        let value = serde_json::to_value(&response).unwrap();
+        let value =
+            serde_json::to_value(&response).expect("serialisering av command-response skal lykkes");
         assert_eq!(value.get("correlation_id"), Some(&serde_json::Value::Null));
-        assert_eq!(value.get("utfall").unwrap(), &json!("uavklart"));
         assert_eq!(
-            value.get("mottatt_at").unwrap(),
+            value.get("utfall").expect("utfall-felt finnes"),
+            &json!("uavklart")
+        );
+        assert_eq!(
+            value.get("mottatt_at").expect("mottatt_at-felt finnes"),
             &json!("2026-08-27T10:00:00Z")
         );
         assert_eq!(
-            serde_json::from_value::<AdminCommandResponseV1>(value).unwrap(),
+            serde_json::from_value::<AdminCommandResponseV1>(value)
+                .expect("deserialisering av command-response skal lykkes"),
             response
         );
     }

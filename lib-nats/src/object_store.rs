@@ -9,6 +9,10 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use crate::error::{Error, Result};
 
+/// Henter eller oppretter et object store.
+///
+/// # Errors
+/// [`Error::ConfigError`] når verken oppretting eller henting lykkes.
 pub async fn get_or_create_object_store(
     context: &Context,
     config: object_store::Config,
@@ -25,6 +29,10 @@ pub async fn get_or_create_object_store(
     }
 }
 
+/// Lagrer `payload` under `object_name`.
+///
+/// # Errors
+/// [`Error::PublishError`] når put mot object store feiler.
 pub async fn store_bytes(
     store: &ObjectStore,
     object_name: &str,
@@ -37,6 +45,11 @@ pub async fn store_bytes(
         .map_err(|err| Error::PublishError(err.to_string()))
 }
 
+/// Lagrer innholdet i filen på `path` under `object_name`.
+///
+/// # Errors
+/// [`Error::FetchError`] når filen ikke kan åpnes,
+/// [`Error::PublishError`] når put mot object store feiler.
 pub async fn store_file_path<P: AsRef<Path>>(
     store: &ObjectStore,
     object_name: &str,
@@ -51,6 +64,11 @@ pub async fn store_file_path<P: AsRef<Path>>(
         .map_err(|err| Error::PublishError(err.to_string()))
 }
 
+/// Henter `object_name` som bytes.
+///
+/// # Errors
+/// [`Error::NotFoundError`] når objektet ikke finnes,
+/// [`Error::FetchError`] når get eller lesing av innholdet feiler.
 pub async fn fetch_bytes(store: &ObjectStore, object_name: &str) -> Result<Vec<u8>> {
     let mut object = store
         .get(object_name)
@@ -67,6 +85,11 @@ pub async fn fetch_bytes(store: &ObjectStore, object_name: &str) -> Result<Vec<u
     Ok(buffer)
 }
 
+/// Henter `object_name` og skriver til `destination`.
+///
+/// # Errors
+/// [`Error::NotFoundError`] når objektet ikke finnes,
+/// [`Error::FetchError`] når get, filskriving eller kopiering feiler.
 pub async fn fetch_to_file_path<P: AsRef<Path>>(
     store: &ObjectStore,
     object_name: &str,
@@ -91,6 +114,11 @@ pub async fn fetch_to_file_path<P: AsRef<Path>>(
     Ok(())
 }
 
+/// Sletter `object_name`.
+///
+/// # Errors
+/// [`Error::NotFoundError`] når objektet ikke finnes,
+/// [`Error::PublishError`] når slettingen feiler av andre grunner.
 pub async fn delete_object(store: &ObjectStore, object_name: &str) -> Result<()> {
     store
         .delete(object_name)
@@ -101,6 +129,11 @@ pub async fn delete_object(store: &ObjectStore, object_name: &str) -> Result<()>
         })
 }
 
+/// Henter metadata for `object_name`.
+///
+/// # Errors
+/// [`Error::NotFoundError`] når objektet ikke finnes,
+/// [`Error::FetchError`] når info mot object store feiler.
 pub async fn object_info(
     store: &ObjectStore,
     object_name: &str,

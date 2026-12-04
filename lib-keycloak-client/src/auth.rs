@@ -7,6 +7,11 @@ struct KeycloakTokenResponse {
     access_token: String,
 }
 
+/// Henter et access token fra Keycloak via client-credentials.
+///
+/// # Errors
+/// `reqwest`-feil når HTTP-forespørselen eller JSON-parsingen feiler
+/// (nettverksfeil, ikke-2xx-status, ugyldig body).
 pub async fn get_keycloak_token(
     client_id: &str,
     client_secret: &str,

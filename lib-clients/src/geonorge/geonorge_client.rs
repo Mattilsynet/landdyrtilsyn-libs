@@ -232,11 +232,27 @@ impl GeoNorgeClient {
         }
     }
 
+    /// Henter koordinater for en adresse.
+    ///
+    /// # Errors
+    /// [`GeonorgeError::InvalidAddress`] når adressen er tom,
+    /// [`GeonorgeError::RequestError`] ved nettverksfeil eller feil i respons-lesing,
+    /// [`GeonorgeError::ApiError`] ved ikke-2xx-svar fra GeoNorge,
+    /// [`GeonorgeError::ParseError`] når responsen ikke kan deserialiseres,
+    /// [`GeonorgeError::NoResults`] når ingen adresse finnes.
     pub async fn get_koordinater(&self, address: &str) -> Result<Option<(f64, f64)>> {
         let results = self.search_address(address).await?;
         Ok(results.first().and_then(|r| r.get_koordinater()))
     }
 
+    /// Henter koordinater fra en gitt adresse med postnummer og poststed.
+    ///
+    /// # Errors
+    /// [`GeonorgeError::InvalidAddress`] når adressen er tom,
+    /// [`GeonorgeError::RequestError`] ved nettverksfeil eller feil i respons-lesing,
+    /// [`GeonorgeError::ApiError`] ved ikke-2xx-svar fra GeoNorge,
+    /// [`GeonorgeError::ParseError`] når responsen ikke kan deserialiseres,
+    /// [`GeonorgeError::NoResults`] når ingen adresse finnes.
     pub async fn get_koordinater_fra_adresse(
         &self,
         adresse: &str,
@@ -249,6 +265,13 @@ impl GeoNorgeClient {
         Ok(results.get_koordinater())
     }
 
+    /// Henter adresse basert på koordinater.
+    ///
+    /// # Errors
+    /// [`GeonorgeError::RequestError`] ved nettverksfeil eller feil i respons-lesing,
+    /// [`GeonorgeError::ApiError`] ved ikke-2xx-svar fra GeoNorge,
+    /// [`GeonorgeError::ParseError`] når responsen ikke kan deserialiseres,
+    /// [`GeonorgeError::NoResults`] når ingen adresse finnes.
     pub async fn get_addresse_fra_koordinater(
         &self,
         koordinater: &Koordinater,
@@ -256,6 +279,12 @@ impl GeoNorgeClient {
         self.search_address_from_coordinate(koordinater).await
     }
 
+    /// Henter kommune og fylke basert på koordinater.
+    ///
+    /// # Errors
+    /// [`GeonorgeError::RequestError`] ved nettverksfeil eller feil i respons-lesing,
+    /// [`GeonorgeError::ApiError`] ved ikke-2xx-svar fra Kartverket,
+    /// [`GeonorgeError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn get_kommune_og_fylke_from_koordinat(
         &self,
         koordinater: &Koordinater,
@@ -328,7 +357,7 @@ mod tests {
         let adresse_obj = geonorge_client
             .get_address_object(adresse, postnummer, poststed)
             .await
-            .unwrap();
+            .expect("hent adresseobjekt fra geonorge");
         let koordinater = adresse_obj.get_koordinater();
 
         assert_eq!(koordinater, Some((60.87750556607665, 10.929180750830408)))

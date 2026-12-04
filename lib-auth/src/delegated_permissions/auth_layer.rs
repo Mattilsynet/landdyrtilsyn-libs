@@ -36,6 +36,10 @@ impl AuthConfig {
         )
     }
 
+    /// Leser tenant/client-id fra miljøvariabler.
+    ///
+    /// # Errors
+    /// [`Error::MissingEnvVariable`] når `AZURE_TENANT_ID` eller `AZURE_CLIENT_ID` mangler.
     pub fn from_env() -> Result<Self> {
         let tenant_id = std::env::var("AZURE_TENANT_ID")
             .map_err(|_| Error::MissingEnvVariable("AZURE_TENANT_ID is missing".to_string()))?;
@@ -66,6 +70,11 @@ async fn fetch_jwks(jwks_url: &str) -> Result<JwkSet> {
 }
 
 impl TokenValidator {
+    /// Henter JWKS og bygger en validator.
+    ///
+    /// # Errors
+    /// [`Error::InternalError`] når HTTP-GET mot JWKS-endepunktet feiler,
+    /// [`Error::ReqwestError`] når JWKS-responsen ikke kan parses som JSON.
     pub async fn new(config: AuthConfig) -> Result<Self> {
         let jwks_url = config.get_jwks_url().to_owned();
         let jwk_set = fetch_jwks(&jwks_url).await?;
@@ -76,6 +85,10 @@ impl TokenValidator {
         })
     }
 
+    /// Bygger en validator fra miljøvariabler.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`new`] og [`AuthConfig::from_env`].
     pub async fn from_env() -> Result<Self> {
         Self::new(AuthConfig::from_env()?).await
     }
@@ -85,6 +98,11 @@ impl TokenValidator {
     /// Checks the RS256 signature against the tenant's JWKS, the audience
     /// (client id), the issuer (tenant) and `exp`. A token signed with an
     /// unknown `kid` triggers a refetch of the JWKS before it is rejected.
+    ///
+    /// # Errors
+    /// [`Error::JwtError`] når signaturen, `kid`, audience, issuer eller `exp` er ugyldig,
+    /// [`Error::InternalError`] når JWKS-refetch eller RSA-komponenter feiler,
+    /// [`Error::ReqwestError`] når JWKS-henting/parsing feiler.
     pub async fn validate(&self, token: &SecretString) -> Result<UserData> {
         let claims = self.verify_token(token).await?.claims;
         Ok(UserData {
@@ -142,10 +160,15 @@ pub struct AuthLayer {
 }
 
 impl AuthLayer {
+    #[allow(clippy::unused_async)]
     pub async fn new(validator: TokenValidator) -> Self {
         Self { validator }
     }
 
+    /// Bygger en AuthLayer fra miljøvariabler.
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`TokenValidator::from_env`].
     pub async fn from_env() -> Result<Self> {
         Ok(Self::new(TokenValidator::from_env().await?).await)
     }

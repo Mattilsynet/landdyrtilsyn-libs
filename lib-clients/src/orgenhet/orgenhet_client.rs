@@ -71,6 +71,12 @@ impl OrgEnhetClient {
     }
 
     //https://tilsynskvittering.inspektor-utv.mattilsynet.io/api/orgenhet-api/ansatte?page.size=10000&page.number=0
+    /// Henter alle ansatte fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_alle_ansatte(&self) -> Result<Vec<Ansatt>> {
         let url = format!(
             "{}/ansatte?page.size=2000&page.number=0",
@@ -114,6 +120,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter en ansatt basert på brukernavn fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_ansatt_med_brukernavn(&self, brukernavn: String) -> Result<Ansatt> {
         let url = format!("{}/ansatte/{}", self.api_client.get_base_url(), brukernavn);
 
@@ -151,6 +163,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter ansatte i en seksjon fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_ansatte_i_seksjon(&self, seksjon_id: String) -> Result<Vec<Ansatt>> {
         let url = format!(
             "{}/seksjoner/{}/ansatte?page.size=2000&page.number=0",
@@ -193,6 +211,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter ansatte i en avdeling fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_ansatte_i_avdeling(&self, avdeling_id: String) -> Result<Vec<Ansatt>> {
         let url = format!(
             "{}/kontorer/{}/ansatte?page.size=2000&page.number=0",
@@ -235,6 +259,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter overordnet orgenhet av en gitt type og id.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_overordnet_orgenhet(
         &self,
         orgenhet_type: String,
@@ -282,6 +312,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter alle regioner fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_regioner(&self) -> Result<Vec<Region>> {
         let url = format!("{}/regioner", self.api_client.get_base_url(),);
 
@@ -320,6 +356,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter alle avdelinger fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_avdelinger(&self) -> Result<Vec<Avdeling>> {
         let url = format!("{}/avdelinger", self.api_client.get_base_url(),);
 
@@ -359,6 +401,12 @@ impl OrgEnhetClient {
         }
     }
 
+    /// Henter alle seksjoner fra org_enhet-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_seksjoner(&self) -> Result<Vec<Seksjon>> {
         let url = format!("{}/seksjoner", self.api_client.get_base_url(),);
 
@@ -406,6 +454,12 @@ impl OrgEnhetClient {
             orgenhet_id = %orgenhet_id
         )
     )]
+    /// Henter et kontor basert på orgenhet-id.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar) eller
+    /// feil i respons-lesing,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn hent_kontor_med_id(&self, orgenhet_id: &str) -> Result<Kontor> {
         let mut headers = HeaderMap::new();
         headers.insert(ACCEPT, HeaderValue::from_static("application/json"));
@@ -437,7 +491,8 @@ impl OrgEnhetClient {
             });
         }
 
-        let orgenhet_response: Kontor = serde_json::from_str(&response_text).unwrap();
+        let orgenhet_response: Kontor =
+            serde_json::from_str(&response_text).expect("ugyldig JSON i orgenhet-respons");
         Ok(orgenhet_response)
     }
 }

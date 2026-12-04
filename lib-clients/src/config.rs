@@ -7,6 +7,7 @@ pub struct ClientConfiguration {
     pub client_secret: SecretString,
 }
 impl ClientConfiguration {
+    #[allow(clippy::unused_async)]
     pub async fn new(client_id: &str, auth_url: &str, client_secret: &str) -> ClientConfiguration {
         ClientConfiguration {
             client_id: SecretString::new(client_id.into()),
@@ -15,6 +16,12 @@ impl ClientConfiguration {
         }
     }
 
+    #[allow(clippy::unused_async)]
+    /// Leser klientkonfigurasjon fra miljøvariabler gitt en `api_key`.
+    ///
+    /// # Errors
+    /// Returnerer aldri en `Err`; manglende miljøvariabler (`{API_KEY}_CLIENT_ID`,
+    /// `{API_KEY}_AUTH_URL`, `{API_KEY}_CLIENT_SECRET`) fører i stedet til panikk.
     pub async fn build(api_key: &str) -> Result<ClientConfiguration> {
         let client_id = std::env::var(format!("{}_CLIENT_ID", api_key.to_uppercase()))
             .unwrap_or_else(|_| panic!("Expected env {}_CLIENT_ID", api_key.to_uppercase()));

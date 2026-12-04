@@ -18,6 +18,10 @@ pub enum JournalpostKey {
 pub struct Postnummer(String);
 
 impl Postnummer {
+    /// Opprett et postnummer, validerer nøyaktig 4 sifre.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `postnummer` er tomt eller ikke består av nøyaktig 4 sifre.
     pub fn new(postnummer: impl Into<String>) -> Result<Self> {
         let postnummer = postnummer.into();
         if postnummer.is_empty() {
@@ -94,6 +98,9 @@ impl JournalpostType {
     }
 
     /// Parse fra external code representation.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `c` ikke er `'I'`, `'U'` eller `'X'`.
     pub fn from_char(c: char) -> Result<Self> {
         let journalpost_type = match c {
             'I' => Self::Inngående,
@@ -123,6 +130,9 @@ impl Journalpoststatus {
     }
 
     /// Parse fra external code representation.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `c` ikke er en kjent journalpoststatuskode.
     pub fn from_char(c: char) -> Result<Self> {
         let journalpoststatus = match c {
             'S' => Self::Registrert,
@@ -152,11 +162,15 @@ mod tests {
         assert!(Postnummer::new("123").is_err());
         assert!(Postnummer::new("12345").is_err());
         assert!(Postnummer::new("12a4").is_err());
-        let p = Postnummer::new("0350").unwrap();
+        let p = Postnummer::new("0350").expect("gyldig postnummer");
         assert_eq!(p.as_str(), "0350");
         assert_eq!(p.to_string(), "0350");
-        assert_eq!(serde_json::to_value(&p).unwrap(), json!("0350"));
-        let back: Postnummer = serde_json::from_value(json!("0350")).unwrap();
+        assert_eq!(
+            serde_json::to_value(&p).expect("serialisering av postnummer skal lykkes"),
+            json!("0350")
+        );
+        let back: Postnummer = serde_json::from_value(json!("0350"))
+            .expect("deserialisering av postnummer skal lykkes");
         assert_eq!(back, p);
         assert!(serde_json::from_value::<Postnummer>(json!("12")).is_err());
     }

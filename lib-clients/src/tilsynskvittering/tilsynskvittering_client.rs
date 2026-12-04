@@ -28,6 +28,13 @@ impl TilsynskvitteringClient {
         }
     }
 
+    /// Henter informasjon om tidligere tilsyn for gitte tilsynsobjekt-id-er.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::RequestError`] ved feil i respons-lesing,
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres.
     pub async fn hent_info_tildligere_tilsyn(
         &self,
         tilsynsobjekt_ids: Vec<String>,
@@ -38,7 +45,12 @@ impl TilsynskvitteringClient {
         );
 
         let mut headers = HeaderMap::new();
-        headers.insert(CONTENT_TYPE, "application/json".parse().unwrap());
+        headers.insert(
+            CONTENT_TYPE,
+            "application/json"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
 
         let request = self
             .api_client

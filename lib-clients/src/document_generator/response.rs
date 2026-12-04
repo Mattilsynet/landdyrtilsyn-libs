@@ -106,6 +106,11 @@ impl InterntDokumentBuilder {
         self
     }
 
+    /// Bygger et [`InterntDokument`] fra de angitte feltene.
+    ///
+    /// # Errors
+    /// Returnerer en beskrivende `&'static str` når et påkrevd felt mangler:
+    /// `body`, `from`, `hjemmel_for_unntatt_offentlighet`, `title`, `to` eller `vaar_ref`.
     pub fn build(self) -> Result<InterntDokument, &'static str> {
         Ok(InterntDokument {
             body: self.body.ok_or("Missing body")?,

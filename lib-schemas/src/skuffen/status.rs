@@ -150,21 +150,23 @@ mod tests {
             message: "Forespørselen er fullført.".to_string(),
             error_code: None,
             sak_client_reference: Some(uuid(3)),
-            saksnummer: Some(Saksnummer::new("2026/123").unwrap()),
+            saksnummer: Some(Saksnummer::new("2026/123").expect("gyldig saksnummer")),
             journalpost_client_reference: Some(uuid(4)),
             journalpost_id: Some(JournalpostId("jp-123".to_string())),
             dokument_client_references: Some(vec![uuid(5), uuid(6)]),
             timestamp: Some("2026-01-01T12:00:00Z".to_string()),
         };
 
-        let value = serde_json::to_value(&event).unwrap();
+        let value =
+            serde_json::to_value(&event).expect("serialisering av command-status skal lykkes");
 
         assert_eq!(value["hendelse"], "fullfort");
         assert_eq!(value["terminal"], true);
         assert_eq!(value["saksnummer"], "2026/123");
         assert_eq!(value["journalpost_id"], "jp-123");
         assert_eq!(
-            serde_json::from_value::<SkuffenCommandStatusV1>(value).unwrap(),
+            serde_json::from_value::<SkuffenCommandStatusV1>(value)
+                .expect("deserialisering av command-status skal lykkes"),
             event
         );
     }
@@ -186,7 +188,8 @@ mod tests {
             timestamp: None,
         };
 
-        let value = serde_json::to_value(&event).unwrap();
+        let value =
+            serde_json::to_value(&event).expect("serialisering av command-status skal lykkes");
 
         assert_eq!(
             value,
@@ -214,14 +217,16 @@ mod tests {
             timestamp: None,
         };
 
-        let value = serde_json::to_value(&event).unwrap();
+        let value =
+            serde_json::to_value(&event).expect("serialisering av operasjon-status skal lykkes");
 
         assert_eq!(value["operasjonstype"], "klargjor_for_ekspedering");
         assert_eq!(value["hendelse"], "forsok_feilet");
         assert_eq!(value["error_code"], "TEMPORARY_UNAVAILABLE");
         assert_eq!(value["attempt"], 3);
         assert_eq!(
-            serde_json::from_value::<SkuffenOperasjonStatusV1>(value).unwrap(),
+            serde_json::from_value::<SkuffenOperasjonStatusV1>(value)
+                .expect("deserialisering av operasjon-status skal lykkes"),
             event
         );
     }
@@ -237,7 +242,8 @@ mod tests {
             "message": "Operasjonen har ikke fullført innen fristen."
         });
 
-        let event: SkuffenOperasjonStatusV1 = serde_json::from_value(value).unwrap();
+        let event: SkuffenOperasjonStatusV1 =
+            serde_json::from_value(value).expect("deserialisering av operasjon-status skal lykkes");
 
         assert_eq!(event.hendelse, SkuffenOperasjonHendelse::Varsel);
         assert!(!event.terminal);
@@ -253,7 +259,8 @@ mod tests {
             "internal_state": "do-not-leak"
         });
 
-        let error = serde_json::from_value::<SkuffenCommandStatusV1>(value).unwrap_err();
+        let error = serde_json::from_value::<SkuffenCommandStatusV1>(value)
+            .expect_err("interne felter skal avvises");
 
         assert!(error.to_string().contains("unknown field `internal_state`"));
     }
@@ -287,7 +294,10 @@ mod tests {
         ];
 
         for (variant, kode) in forventet {
-            assert_eq!(serde_json::to_value(variant).unwrap(), kode);
+            assert_eq!(
+                serde_json::to_value(variant).expect("serialisering av operasjonstype skal lykkes"),
+                kode
+            );
         }
     }
 
@@ -304,7 +314,10 @@ mod tests {
         ];
 
         for (variant, kode) in forventet {
-            assert_eq!(serde_json::to_value(variant).unwrap(), kode);
+            assert_eq!(
+                serde_json::to_value(variant).expect("serialisering av command-event skal lykkes"),
+                kode
+            );
         }
     }
 
@@ -320,7 +333,8 @@ mod tests {
             "message": "Utfallet er ukjent og må avklares manuelt."
         });
 
-        let event: SkuffenCommandStatusV1 = serde_json::from_value(value).unwrap();
+        let event: SkuffenCommandStatusV1 =
+            serde_json::from_value(value).expect("deserialisering av command-status skal lykkes");
 
         assert_eq!(event.hendelse, SkuffenCommandEvent::KreverAvklaring);
         assert!(!event.terminal);

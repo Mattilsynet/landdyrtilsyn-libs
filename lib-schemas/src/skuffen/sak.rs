@@ -73,6 +73,10 @@ pub struct Ordningsverdi(String);
 
 impl Ordningsverdi {
     /// Lag en ordningsverdi og sjekk non-empty og tillatte characters.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `s` er tom, inneholder tegn utenom sifre og
+    /// `-`, eller har mer enn én `-`.
     pub fn new(s: String) -> Result<Self> {
         // non-empty
         if s.is_empty() {
@@ -143,6 +147,9 @@ impl Saksstatus {
     }
 
     /// Parse fra external code representation.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `c` ikke er `'B'`, `'F'` eller `'A'`.
     pub fn from_char(c: char) -> Result<Self> {
         let saksstatus = match c {
             'B' => Self::UnderBehandling,
@@ -165,6 +172,11 @@ pub struct Saksnummer(String);
 impl Saksnummer {
     /// Construct fra separate year og sequence parts.
     /// Resultatet formateres som `YYYY/<seq>`.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `year` ikke er i `[1000, 9999]`
+    /// ([`SaksnummerError::UgyldigÅr`]) eller `sequence` er tom
+    /// ([`SaksnummerError::ManglerSekvensnummer`]).
     pub fn new_from_parts(year: u16, sequence: impl AsRef<str>) -> Result<Self> {
         if !(1000..=9999).contains(&year) {
             return Err(SaksnummerError::UgyldigÅr(year).into());
@@ -179,6 +191,12 @@ impl Saksnummer {
     /// Construct fra en string med format `YYYY/<seq>`.
     /// - Year må være 4 digits og valid.
     /// - Sequence kan være en hvilken som helst non-empty string.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `s` ikke har formatet `YYYY/<seq>`
+    /// ([`SaksnummerError::UgyldigFormat`]), `year` er utenfor `[1000, 9999]`
+    /// ([`SaksnummerError::UgyldigÅr`]), eller `seq` er tom
+    /// ([`SaksnummerError::ManglerSekvensnummer`]).
     pub fn new(s: impl Into<String>) -> Result<Self> {
         let s = s.into();
         let parts: Vec<&str> = s.splitn(2, '/').collect();
@@ -260,7 +278,7 @@ mod tests {
 
     #[test]
     fn ordningsverdi_string_conversion() {
-        let ordningsverdi = Ordningsverdi::new("123-45".to_string()).unwrap();
+        let ordningsverdi = Ordningsverdi::new("123-45".to_string()).expect("gyldig ordningsverdi");
         assert_eq!(ordningsverdi.as_str(), "123-45");
         assert_eq!(ordningsverdi.to_string(), "123-45");
     }
@@ -274,7 +292,7 @@ mod tests {
 
     #[test]
     fn from_parts_valid() {
-        let s = Saksnummer::new_from_parts(2025, "ABC123").unwrap();
+        let s = Saksnummer::new_from_parts(2025, "ABC123").expect("gyldig saksnummer");
         assert_eq!(s.as_str(), "2025/ABC123");
         assert_eq!(s.year(), 2025);
         assert_eq!(s.sequence(), "ABC123");
@@ -283,51 +301,51 @@ mod tests {
     #[test]
     fn from_parts_rejects_invalid_year_or_empty_seq() {
         assert_eq!(
-            Saksnummer::new_from_parts(999, "foo").unwrap_err(),
+            Saksnummer::new_from_parts(999, "foo").expect_err("ugyldig år skal feile"),
             SaksnummerError::UgyldigÅr(999).into()
         );
         assert_eq!(
-            Saksnummer::new_from_parts(2025, "").unwrap_err(),
+            Saksnummer::new_from_parts(2025, "").expect_err("tom sekvens skal feile"),
             SaksnummerError::ManglerSekvensnummer.into()
         );
     }
 
     #[test]
     fn from_string_valid_formats() {
-        let s = Saksnummer::new("2025/123456").unwrap();
+        let s = Saksnummer::new("2025/123456").expect("gyldig saksnummer");
         assert_eq!(s.year(), 2025);
         assert_eq!(s.sequence(), "123456");
 
-        let s = Saksnummer::new("2025/ABC-XYZ").unwrap();
+        let s = Saksnummer::new("2025/ABC-XYZ").expect("gyldig saksnummer");
         assert_eq!(s.sequence(), "ABC-XYZ");
 
-        let s = Saksnummer::new("2025/foo_bar").unwrap();
+        let s = Saksnummer::new("2025/foo_bar").expect("gyldig saksnummer");
         assert_eq!(s.sequence(), "foo_bar");
     }
 
     #[test]
     fn from_string_invalid_formats() {
         assert_eq!(
-            Saksnummer::new("2025").unwrap_err(),
+            Saksnummer::new("2025").expect_err("ugyldig format skal feile"),
             SaksnummerError::UgyldigFormat.into()
         );
         assert_eq!(
-            Saksnummer::new("20a5/123").unwrap_err(),
+            Saksnummer::new("20a5/123").expect_err("ugyldig format skal feile"),
             SaksnummerError::UgyldigFormat.into()
         );
         assert_eq!(
-            Saksnummer::new("2025/").unwrap_err(),
+            Saksnummer::new("2025/").expect_err("manglende sekvens skal feile"),
             SaksnummerError::ManglerSekvensnummer.into()
         );
         assert_eq!(
-            Saksnummer::new("999/abc").unwrap_err(),
+            Saksnummer::new("999/abc").expect_err("ugyldig år skal feile"),
             SaksnummerError::UgyldigÅr(999).into()
         );
     }
 
     #[test]
     fn display_roundtrip() {
-        let s: Saksnummer = Saksnummer::new("2025/custom-seq").unwrap();
+        let s: Saksnummer = Saksnummer::new("2025/custom-seq").expect("gyldig saksnummer");
         assert_eq!(s.to_string(), "2025/custom-seq");
     }
 }

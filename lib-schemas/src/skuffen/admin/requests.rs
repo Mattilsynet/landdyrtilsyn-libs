@@ -49,7 +49,7 @@ mod tests {
         };
 
         assert_eq!(
-            serde_json::to_value(&request).unwrap(),
+            serde_json::to_value(&request).expect("serialisering av request skal lykkes"),
             json!({ "utfort_av": "test-operator", "command_id": command_id })
         );
     }
@@ -78,14 +78,14 @@ mod tests {
             };
 
             assert_eq!(
-                serde_json::to_value(&request).unwrap(),
+                serde_json::to_value(&request).expect("serialisering av request skal lykkes"),
                 json!({ "utfort_av": "test-operator", "key": expected })
             );
             assert_eq!(
                 serde_json::from_value::<HentAdminSakRequestV1>(
                     json!({ "utfort_av": "test-operator", "key": expected })
                 )
-                .unwrap()
+                .expect("deserialisering av sak-request skal lykkes")
                 .key,
                 key
             );

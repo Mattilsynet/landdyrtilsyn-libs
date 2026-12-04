@@ -190,6 +190,10 @@ impl ApiClient {
         self
     }
 
+    /// Utfører en GET-request og returnerer det rå responsen.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil under sending av requesten.
     pub async fn api_get(&self, url: &String) -> crate::error::Result<Response> {
         let token = self.token_provider.get().await;
         let response = self
@@ -220,20 +224,24 @@ impl ApiClient {
         value
     }
 
+    /// Sender en request, og ved 401/403 fornyer tokenet og forsøker igjen én gang.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil under sending,
+    /// [`ApiError::AuthError`] når autentisering fortsatt feiler etter token-refresh.
     pub async fn send_request_with_refresh(
         &self,
         mut request: RequestBuilder,
     ) -> std::result::Result<reqwest::Response, ApiError> {
-        let mut response =
-            request
-                .try_clone()
-                .unwrap()
-                .send()
-                .await
-                .map_err(|e| ApiError::ClientError {
-                    resource: "HTTP Request".to_string(),
-                    error_message: format!("Failed to send request: {}", e),
-                })?;
+        let mut response = request
+            .try_clone()
+            .expect("kunne ikke klone request for retry")
+            .send()
+            .await
+            .map_err(|e| ApiError::ClientError {
+                resource: "HTTP Request".to_string(),
+                error_message: format!("Failed to send request: {}", e),
+            })?;
 
         if response.status() == reqwest::StatusCode::UNAUTHORIZED
             || response.status() == reqwest::StatusCode::FORBIDDEN

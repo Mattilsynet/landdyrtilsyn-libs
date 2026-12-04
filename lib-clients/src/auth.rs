@@ -7,6 +7,11 @@ struct KeycloakTokenResponse {
     access_token: String,
 }
 
+/// Henter et Keycloak access-token med client_credentials-flyten.
+///
+/// # Errors
+/// Returnerer en feil (`Box<dyn Error>`) når token-requesten mot `auth_url` feiler
+/// (nettverks- eller HTTP-feil) eller når responsen ikke er gyldig JSON med `access_token`.
 pub async fn get_keycloak_token(
     client_id: &str,
     client_secret: &str,

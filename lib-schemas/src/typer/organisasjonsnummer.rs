@@ -7,6 +7,10 @@ pub struct Organisasjonsnummer(String);
 
 impl Organisasjonsnummer {
     /// Lag et validert organisasjonsnummer.
+    ///
+    /// # Errors
+    /// `Err("ugyldig organisasjonsnummer")` når nummeret ikke har 9 sifre eller ikke passerer
+    /// modulus-11-kontrollsifre.
     pub fn new(orgnr: impl Into<String>) -> Result<Self, &'static str> {
         let orgnr = orgnr.into();
         if !Self::valider(&orgnr) {
@@ -26,7 +30,10 @@ impl Organisasjonsnummer {
             return false;
         }
 
-        let d: Vec<u32> = orgnr.chars().map(|c| c.to_digit(10).unwrap()).collect();
+        let d: Vec<u32> = orgnr
+            .chars()
+            .map(|c| c.to_digit(10).expect("sifre er validert som ascii"))
+            .collect();
         let weights = [3, 2, 7, 6, 5, 4, 3, 2];
         let sum: u32 = weights.iter().zip(&d).map(|(w, d)| w * d).sum();
         let rem = sum % 11;

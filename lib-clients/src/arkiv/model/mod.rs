@@ -38,6 +38,11 @@ impl fmt::Display for Landkode {
 }
 
 impl Landkode {
+    /// Oppretter en [`Landkode`] fra en to-bokstavers landkode (ISO-alfa-2).
+    ///
+    /// # Errors
+    /// [`LandkodeError::InvalidLength`] når `s` ikke er nøyaktig 2 tegn,
+    /// [`LandkodeError::InvalidCharacters`] når `s` inneholder annet enn ASCII-store bokstaver.
     pub fn new(s: &str) -> Result<Self, LandkodeError> {
         s.parse()
     }
@@ -75,6 +80,11 @@ impl FromStr for Saksaar {
 }
 
 impl Saksaar {
+    /// Oppretter et [`Saksaar`] fra et fire-sifret årstall.
+    ///
+    /// # Errors
+    /// [`SaksaarError::InvalidLength`] når `s` ikke er nøyaktig 4 tegn,
+    /// [`SaksaarError::InvalidCharacters`] når `s` inneholder annet enn ASCII-sifre.
     pub fn new(s: &str) -> Result<Self, SaksaarError> {
         s.parse()
     }

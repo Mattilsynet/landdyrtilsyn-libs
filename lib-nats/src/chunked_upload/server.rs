@@ -166,6 +166,11 @@ impl fmt::Debug for ChunkedUploadServer {
 }
 
 impl ChunkedUploadServer {
+    /// Bygger en server og validerer config.
+    ///
+    /// # Errors
+    /// [`ChunkedUploadServerError::Configuration`] når `config` er ugyldig
+    /// (ugyldig base subject / queue-navn, chunk-størrelse, TTL, kapasitet eller grenser).
     pub fn new(
         client: async_nats::Client,
         config: ChunkedUploadServerConfig,
@@ -187,6 +192,13 @@ impl ChunkedUploadServer {
         self.receiver_id
     }
 
+    /// Kjører serveren til `shutdown` signaliserer.
+    ///
+    /// # Errors
+    /// [`ChunkedUploadServerError::Subscribe`] når en subscription ikke kan opprettes,
+    /// [`ChunkedUploadServerError::Flush`] når flush feiler,
+    /// [`ChunkedUploadServerError::Unsubscribe`] når en subscription ikke kan avsluttes,
+    /// [`ChunkedUploadServerError::SubscriptionClosed`] når en subscription lukkes uventet.
     pub async fn run<F>(mut self, shutdown: F) -> Result<(), ChunkedUploadServerError>
     where
         F: Future<Output = ()> + Send,

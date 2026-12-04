@@ -88,20 +88,22 @@ mod tests {
                 "extensionAttribute10": "department"
             }
         }))
-        .unwrap();
+        .expect("gyldig testdata for GraphUser");
 
         assert_eq!(user.id.as_deref(), Some("user-1"));
         assert_eq!(user.display_name.as_deref(), Some("Test User"));
         assert_eq!(user.employeeid.as_deref(), Some("123"));
         assert!(user.mail.is_none());
-        let attributes = user.on_premises_extension_attributes.unwrap();
+        let attributes = user
+            .on_premises_extension_attributes
+            .expect("onPremisesExtensionAttributes finnes");
         assert_eq!(attributes.extension_attribute6.as_deref(), Some("456"));
         assert_eq!(
             attributes.extension_attribute10.as_deref(),
             Some("department")
         );
         assert_eq!(
-            serde_json::to_value(attributes).unwrap(),
+            serde_json::to_value(attributes).expect("serialisering av attributter"),
             serde_json::json!({
                 "extensionAttribute6": "456",
                 "extensionAttribute10": "department"
@@ -112,7 +114,7 @@ mod tests {
     #[test]
     fn deserialize_missing_or_null_optional_attributes() {
         for json in ["{}", r#"{"onPremisesExtensionAttributes":null}"#] {
-            let user: GraphUser = serde_json::from_str(json).unwrap();
+            let user: GraphUser = serde_json::from_str(json).expect("gyldig json for GraphUser");
             assert!(user.on_premises_extension_attributes.is_none());
         }
 
@@ -120,8 +122,10 @@ mod tests {
             r#"{"onPremisesExtensionAttributes":{}}"#,
             r#"{"onPremisesExtensionAttributes":{"extensionAttribute6":null,"extensionAttribute10":null}}"#,
         ] {
-            let user: GraphUser = serde_json::from_str(json).unwrap();
-            let attributes = user.on_premises_extension_attributes.unwrap();
+            let user: GraphUser = serde_json::from_str(json).expect("gyldig json for GraphUser");
+            let attributes = user
+                .on_premises_extension_attributes
+                .expect("onPremisesExtensionAttributes finnes");
             assert!(attributes.extension_attribute6.is_none());
             assert!(attributes.extension_attribute10.is_none());
         }

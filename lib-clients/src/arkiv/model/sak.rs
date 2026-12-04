@@ -15,6 +15,11 @@ pub struct NySak {
 }
 
 impl NySak {
+    /// Validerer at en skjermet sak har både tilgangskode og skjermingshjemmel.
+    ///
+    /// # Errors
+    /// [`ApiError::ValidationError`] når tittelen markerer skjerming (`[`) uten at både
+    /// `tilgangskode` og `skjermingshjemmel` er satt.
     pub fn validate_skjerming(&self) -> Result<()> {
         let is_tittel_with_skjerming = self.tittel.0.contains('[');
         let has_both_skjerming_and_tilgangskode =

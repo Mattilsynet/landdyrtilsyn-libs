@@ -35,6 +35,13 @@ impl HrngClient {
         skip(self, lookup_url),
         fields(request_id = %Uuid::new_v4())
     )]
+    /// Henter og deserialiserer ressursen bak `links.lookup` fra en HRNG-hendelse.
+    ///
+    /// # Errors
+    /// [`HrngError::Auth`] når autentisering feiler eller utløper,
+    /// [`HrngError::Request`] ved nettverks- eller HTTP-feil,
+    /// [`HrngError::Http`] ved ikke-2xx-svar,
+    /// [`HrngError::Parse`] når responsens innhold ikke kan deserialiseres.
     pub async fn hent<T: DeserializeOwned>(&self, lookup_url: &str) -> HrngResult<T> {
         let request = self
             .api_client
@@ -103,7 +110,8 @@ mod tests {
 
     #[test]
     fn parses_body_into_requested_type() {
-        let aktivitet: Aktivitet = parse_body(br#"{"id":13338,"detaljer":{"antall":12}}"#).unwrap();
+        let aktivitet: Aktivitet = parse_body(br#"{"id":13338,"detaljer":{"antall":12}}"#)
+            .expect("gyldig respons for Aktivitet");
 
         assert_eq!(aktivitet.id, 13338);
         assert_eq!(aktivitet.detaljer.antall, 12);
@@ -111,7 +119,7 @@ mod tests {
 
     #[test]
     fn parses_body_as_json_value() {
-        let value: serde_json::Value = parse_body(br#"{"id":13338}"#).unwrap();
+        let value: serde_json::Value = parse_body(br#"{"id":13338}"#).expect("gyldig json-respons");
 
         assert_eq!(value["id"], 13338);
     }
@@ -120,7 +128,7 @@ mod tests {
     fn parse_error_reports_path_without_values() {
         let error =
             parse_body::<Aktivitet>(br#"{"id":13338,"detaljer":{"antall":"Ola Nordmann"}}"#)
-                .unwrap_err();
+                .expect_err("ugyldig respons skal feile");
 
         match &error {
             HrngError::Parse { path } => assert_eq!(path, "detaljer.antall"),

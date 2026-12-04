@@ -5,6 +5,11 @@ use async_nats::jetstream::{Context, Message, consumer};
 use futures::{StreamExt, TryStreamExt};
 use std::time::Duration;
 
+/// Henter eller oppretter en durable pull consumer i `stream_name`.
+///
+/// # Errors
+/// [`Error::StreamError`] når strømmen ikke kan hentes,
+/// [`Error::ConsumerError`] når consumeren ikke kan opprettes.
 pub async fn get_or_create_durable_consumer(
     context: &Context,
     stream_name: &str,
@@ -28,6 +33,11 @@ pub async fn get_or_create_durable_consumer(
     Ok(consumer)
 }
 
+/// Oppretter streamen `stream_name` hvis den mangler, og en pull consumer i den.
+///
+/// # Errors
+/// [`Error::StreamError`] når streamen ikke kan hentes eller opprettes,
+/// [`Error::ConsumerError`] når consumeren ikke kan opprettes.
 pub async fn get_or_create_stream_and_consumer(
     context: &Context,
     stream_name: &str,
@@ -57,6 +67,10 @@ pub async fn get_or_create_stream_and_consumer(
     Ok(consumer)
 }
 
+/// Henter eller oppretter en WorkQueue-stream.
+///
+/// # Errors
+/// [`Error::StreamError`] når streamen ikke kan hentes eller opprettes.
 pub async fn get_or_create_workque_stream(
     context: &Context,
     stream_name: &str,
@@ -77,6 +91,11 @@ pub async fn get_or_create_workque_stream(
     Ok(stream)
 }
 
+/// Oppretter en ephemeral pull consumer med `LastPerSubject`-policy.
+///
+/// # Errors
+/// [`Error::StreamError`] når strømmen ikke kan hentes,
+/// [`Error::ConsumerError`] når consumeren ikke kan opprettes.
 pub async fn create_ephemeral_consumer_last_per_subject(
     context: &Context,
     stream_name: &str,
@@ -97,6 +116,11 @@ pub async fn create_ephemeral_consumer_last_per_subject(
     Ok(consumer)
 }
 
+/// Oppretter en ephemeral pull consumer med `All`-policy.
+///
+/// # Errors
+/// [`Error::StreamError`] når strømmen ikke kan hentes,
+/// [`Error::ConsumerError`] når consumeren ikke kan opprettes.
 pub async fn create_ephemeral_consumer_all_per_subject(
     context: &Context,
     stream_name: &str,
@@ -117,6 +141,10 @@ pub async fn create_ephemeral_consumer_all_per_subject(
     Ok(consumer)
 }
 
+/// Henter eller oppretter `bekymringsmeldinger_all` med de fire sourcene.
+///
+/// # Errors
+/// [`Error::StreamError`] når streamen ikke kan hentes eller opprettes.
 pub async fn get_or_create_bm_sourced_stream(context: &Context) -> Result<Stream> {
     let stream = context
         .get_or_create_stream(stream::Config {
@@ -153,6 +181,10 @@ pub async fn get_or_create_bm_sourced_stream(context: &Context) -> Result<Stream
     Ok(stream)
 }
 
+/// Slår opp en eksisterende consumer by navn i en stream.
+///
+/// # Errors
+/// [`Error::ConsumerError`] når consumeren ikke finnes eller ikke kan hentes.
 pub async fn get_consumer_from_stream(
     jetstream: &Context,
     consumer_name: &str,
@@ -164,6 +196,10 @@ pub async fn get_consumer_from_stream(
     Ok(consumer)
 }
 
+/// Oppretter streamen hvis den mangler.
+///
+/// # Errors
+/// [`Error::StreamError`] når streamen ikke kan hentes eller opprettes.
 pub async fn get_or_create_stream(
     context: &Context,
     stream_name: &str,
@@ -181,6 +217,10 @@ pub async fn get_or_create_stream(
     Ok(())
 }
 
+/// Oppretter en stream med `Limits`-retention og valgfri `max_age` (default 60 dager).
+///
+/// # Errors
+/// [`Error::StreamError`] når streamen ikke kan hentes eller opprettes.
 pub async fn get_or_create_stream_timed_discard(
     context: &Context,
     stream_name: &str,
@@ -207,6 +247,11 @@ pub async fn get_or_create_stream_timed_discard(
     Ok(stream)
 }
 
+/// Henter eller oppretter en durable consumer med `max_deliver` og backoff.
+///
+/// # Errors
+/// [`Error::StreamError`] når strømmen ikke kan hentes,
+/// [`Error::ConsumerError`] når consumeren ikke kan opprettes.
 pub async fn get_or_create_durable_max_deliveries_consumer(
     context: &Context,
     stream_name: &str,
@@ -239,6 +284,14 @@ pub async fn get_or_create_durable_max_deliveries_consumer(
     Ok(consumer)
 }
 
+/// Henter alle meldinger på `subject` fra `bekymringsmeldinger_all`.
+///
+/// # Errors
+/// [`Error::StreamError`] når consumer-søk (via `create_ephemeral_consumer_all_per_subject`)
+/// eller `fetch()` feiler,
+/// [`Error::ConsumerError`] når den ephemeral consumeren ikke kan opprettes.
+///
+/// Feil på individuelle batch-meldinger i den indre `try_next`-løkka svelges.
 pub async fn get_all_messages_from_subject(
     jetstream: &Context,
     subject: String,
@@ -270,6 +323,14 @@ pub async fn get_all_messages_from_subject(
     Ok(all_messages)
 }
 
+/// Henter alle meldinger på `subject` fra en gitt stream.
+///
+/// # Errors
+/// [`Error::StreamError`] når consumer-søk (via `create_ephemeral_consumer_all_per_subject`)
+/// eller `fetch()` feiler,
+/// [`Error::ConsumerError`] når den ephemeral consumeren ikke kan opprettes.
+///
+/// Feil på individuelle batch-meldinger i den indre `try_next`-løkka svelges.
 pub async fn get_all_messages_from_subject_and_stream(
     jetstream: &Context,
     subject: String,
@@ -300,6 +361,13 @@ pub async fn get_all_messages_from_subject_and_stream(
     Ok(all_messages)
 }
 
+/// Henter siste melding på `subject`, eller [`Error::NotFoundError`] når ingen finnes.
+///
+/// # Errors
+/// [`Error::StreamError`] når consumer-søk eller `fetch()` feiler,
+/// [`Error::ConsumerError`] når den ephemeral consumeren ikke kan opprettes,
+/// [`Error::FetchError`] når batch-lesing av meldingen feiler,
+/// [`Error::NotFoundError`] når ingen melding finnes.
 pub async fn get_last_message_from_subject(
     jetstream: &Context,
     subject: String,
@@ -326,6 +394,14 @@ pub async fn get_last_message_from_subject(
     }
 }
 
+/// Henter alle meldinger på `subject` fra `bekymringsmeldinger_all`.
+///
+/// # Errors
+/// [`Error::StreamError`] når consumer-søk (via `create_ephemeral_consumer_all_per_subject`)
+/// eller `fetch()` feiler,
+/// [`Error::ConsumerError`] når den ephemeral consumeren ikke kan opprettes.
+///
+/// Feil på individuelle batch-meldinger i den indre `try_next`-løkka svelges.
 pub async fn get_all_messages_from_bm_stream_subject(
     jetstream: &Context,
     subject: String,
@@ -358,6 +434,10 @@ pub async fn get_all_messages_from_bm_stream_subject(
     Ok(all_messages)
 }
 
+/// Oppretter et KV-bucket.
+///
+/// # Errors
+/// [`Error::ConfigError`] når bucketet ikke kan opprettes.
 pub async fn create_kv_bucket(
     jetstream: &Context,
     bucket_name: String,

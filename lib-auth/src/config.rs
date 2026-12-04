@@ -16,6 +16,12 @@ impl AzureAuthConfiguration {
         }
     }
 
+    /// Bygger config fra miljøvariabler.
+    ///
+    /// # Errors
+    /// Returnerer aldri `Err`; manglende `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` /
+    /// `AZURE_CLIENT_SECRET` fører til en `panic!`. Bør refaktoreres til et
+    /// `from_env`-mønster som returnerer [`Error::MissingEnvVariable`].
     pub fn build() -> Result<AzureAuthConfiguration> {
         let client_id = std::env::var("AZURE_CLIENT_ID").expect("Expected env AZURE_CLIENT_ID");
         let tenant_id = std::env::var("AZURE_TENANT_ID").expect("Expected env AZURE_TENANT_ID");

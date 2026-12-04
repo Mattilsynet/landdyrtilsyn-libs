@@ -158,6 +158,10 @@ pub mod date_format {
     const FORMAT_DATETIME: &str = "%Y-%m-%d %H:%M:%S";
     const FORMAT_DATE: &str = "%Y-%m-%d";
 
+    /// Serialiserer en valgfri [`DateTime<Utc>`] til `%Y-%m-%d %H:%M:%S`-formatet.
+    ///
+    /// # Errors
+    /// Returnerer `S::Error` når serializeren ikke kan skrive verdien.
     pub fn serialize<S>(date: &Option<DateTime<Utc>>, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -167,7 +171,13 @@ pub mod date_format {
             None => serializer.serialize_none(),
         }
     }
-
+    /// Deserialiserer en valgfri dato streng til [`DateTime<Utc>`].
+    ///
+    /// Aksepterer `%Y-%m-%d %H:%M:%S` eller `%Y-%m-%d`.
+    ///
+    /// # Errors
+    /// Returnerer `D::Error` når verdien ikke kan deserialiseres, eller når datoen ikke matcher
+    /// `%Y-%m-%d %H:%M:%S` eller `%Y-%m-%d`.
     pub fn deserialize<'de, D>(deserializer: D) -> Result<Option<DateTime<Utc>>, D::Error>
     where
         D: Deserializer<'de>,

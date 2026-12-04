@@ -102,17 +102,22 @@ mod tests {
             "kildesystem": "SKUFFEN"
         });
 
-        let parsed: JournalpostResponse = serde_json::from_value(value.clone()).unwrap();
+        let parsed: JournalpostResponse = serde_json::from_value(value.clone())
+            .expect("deserialisering av journalpostresponse skal lykkes");
         assert_eq!(
             parsed.dokument_dato,
             chrono::NaiveDate::from_ymd_opt(2025, 10, 14)
-                .unwrap()
+                .expect("gyldig dato")
                 .and_hms_opt(0, 0, 0)
-                .unwrap()
+                .expect("gyldig klokkeslett")
         );
         assert_eq!(parsed.dokumenter[0].dokument_id.as_str(), "77357");
         assert_eq!(parsed.saksbehandler, None);
-        assert_eq!(serde_json::to_value(&parsed).unwrap(), value);
+        assert_eq!(
+            serde_json::to_value(&parsed)
+                .expect("serialisering av journalpostresponse skal lykkes"),
+            value
+        );
     }
 
     #[test]
@@ -137,7 +142,7 @@ mod tests {
     fn tilgjengelighet_response_speiler_command_side_shape() {
         let offentlig = TilgjengelighetResponse::Offentlig;
         assert_eq!(
-            serde_json::to_value(&offentlig).unwrap(),
+            serde_json::to_value(&offentlig).expect("serialisering av tilgjengelighet skal lykkes"),
             json!("Offentlig")
         );
 
@@ -146,7 +151,7 @@ mod tests {
             tilgangshjemmel: "Offl. § 13".to_string(),
         };
         assert_eq!(
-            serde_json::to_value(&skjermet).unwrap(),
+            serde_json::to_value(&skjermet).expect("serialisering av tilgjengelighet skal lykkes"),
             json!({ "Skjermet": { "tilgangskode": "UO", "tilgangshjemmel": "Offl. § 13" } })
         );
     }
@@ -156,7 +161,8 @@ mod tests {
         let value = json!({
             "Skjermet": { "tilgangskode": "", "tilgangshjemmel": "utgått hjemmel" }
         });
-        let parsed: TilgjengelighetResponse = serde_json::from_value(value).unwrap();
+        let parsed: TilgjengelighetResponse =
+            serde_json::from_value(value).expect("deserialisering av tilgjengelighet skal lykkes");
         assert_eq!(
             parsed,
             TilgjengelighetResponse::Skjermet {
@@ -173,7 +179,8 @@ mod tests {
             "parttype": { "Annet": "Foretak" },
             "id": "123"
         });
-        let parsed: KorrespondansepartResponse = serde_json::from_value(value).unwrap();
+        let parsed: KorrespondansepartResponse = serde_json::from_value(value)
+            .expect("deserialisering av korrespondansepart skal lykkes");
         assert_eq!(parsed.navn, "Ukjent Part");
         assert_eq!(
             parsed.parttype,
@@ -197,9 +204,13 @@ mod tests {
             "lukket": false
         });
 
-        let parsed: SakResponse = serde_json::from_value(value.clone()).unwrap();
+        let parsed: SakResponse = serde_json::from_value(value.clone())
+            .expect("deserialisering av sakresponse skal lykkes");
         assert_eq!(parsed.arkiv_sak_id.as_str(), "1042");
         assert_eq!(parsed.saksnummer.as_str(), "2026/123");
-        assert_eq!(serde_json::to_value(&parsed).unwrap(), value);
+        assert_eq!(
+            serde_json::to_value(&parsed).expect("serialisering av sakresponse skal lykkes"),
+            value
+        );
     }
 }

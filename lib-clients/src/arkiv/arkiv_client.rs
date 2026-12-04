@@ -46,6 +46,12 @@ impl ArkivClient {
         noarksaksnummer = %noarksaksnummer
     )
     )]
+    /// Henter en arkivsak fra arkiv-api.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::RequestError`] ved feil i respons-lesing,
+    /// [`ApiError::ParseError`] når JSON ikke kan deserialiseres.
     pub async fn get_arkiv_sak(
         &self,
         noarkaar: &str,
@@ -94,6 +100,12 @@ impl ArkivClient {
         noarksaksnummer = %noarksaksnummer
         )
     )]
+    /// Henter alle journalposter knyttet til en arkivsak.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::RequestError`] ved feil i respons-lesing,
+    /// [`ApiError::ParseError`] når JSON ikke kan deserialiseres.
     pub async fn get_arkiv_sak_journalposter(
         &self,
         noarkaar: &str,
@@ -143,6 +155,12 @@ impl ArkivClient {
         skip(self),
         fields(request_id = %Uuid::new_v4(), sak = ?sak)
     )]
+    /// Oppretter en ny arkivsak med tilhørende mappeenhet.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::ParseError`] når svaret fra arkiv-api ikke kan deserialiseres.
     pub async fn opprett_ny_sak(&self, sak: NySak) -> Result<Sak> {
         let mut headers = HeaderMap::new();
         headers.insert(
@@ -186,12 +204,22 @@ impl ArkivClient {
         skip(self),
         fields(request_id = %Uuid::new_v4(), journalpost = %journalpost)
     )]
+    /// Legger til en journalpost på en arkivsak.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::ParseError`] når svaret fra arkiv-api ikke kan deserialiseres.
     pub async fn legg_til_journalpost_paa_sak(
         &self,
         journalpost: &ArkiverDokument,
     ) -> Result<ArkivPdfKvittering> {
         let mut headers = HeaderMap::new();
-        headers.insert(ACCEPT, "application/json".parse().unwrap());
+        headers.insert(
+            ACCEPT,
+            "application/json"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
 
         let response = self
             .api_client
@@ -232,12 +260,22 @@ impl ArkivClient {
         skip(self),
         fields(request_id = %Uuid::new_v4(), journalpost = %journalpost)
     )]
+    /// Legger til en journalpost på en arkivsak med en arkivbruker.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::ParseError`] når svaret fra arkiv-api ikke kan deserialiseres.
     pub async fn legg_til_journalpost_paa_sak_med_arkiv_bruker(
         &self,
         journalpost: &ArkiverDokument,
     ) -> Result<ArkivPdfKvittering> {
         let mut headers = HeaderMap::new();
-        headers.insert(ACCEPT, "application/json".parse().unwrap());
+        headers.insert(
+            ACCEPT,
+            "application/json"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
 
         let response = self
             .api_client
@@ -282,6 +320,10 @@ impl ArkivClient {
         vedlegg = %vedlegg,
         )
     )]
+    /// Legger til et vedlegg på en journalpost.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil.
     pub async fn legg_til_vedlegg_paa_journalpost(
         &self,
         journalpost_id: &str,
@@ -338,6 +380,10 @@ impl ArkivClient {
         status = %status
         )
     )]
+    /// Setter status på en journalpost på en arkivsak.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil.
     pub async fn set_journalpost_status(
         &self,
         noarkaar: &str,
@@ -395,6 +441,10 @@ impl ArkivClient {
         ansvarlig = %ansvarlig
         )
     )]
+    /// Setter saksansvarlig på en arkivsak.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil.
     pub async fn set_saksansvarlig(
         &self,
         noarkaar: &str,
@@ -450,6 +500,10 @@ impl ArkivClient {
         status = %status
         )
     )]
+    /// Setter status på en arkivsak.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil.
     pub async fn set_sak_status(
         &self,
         noarkaar: &str,
@@ -508,6 +562,10 @@ impl ArkivClient {
         merknad = %merknad
         )
     )]
+    /// Avskriver restansen på en journalpost.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil.
     pub async fn avskriv_restanse_journalpost(
         &self,
         journalpost_id: &str,

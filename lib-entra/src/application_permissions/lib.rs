@@ -7,6 +7,15 @@ use crate::{
     types::{GRAPH_USER_SELECT_FIELDS, GraphUser, GraphUserSearchResponse, Result},
 };
 
+/// Henter brukeren med gitt `employee_id` fra Graph.
+///
+/// # Errors
+/// [`EntraError::Network`] ved HTTP- eller body-lesing-feil,
+/// [`EntraError::Unauthorized`] ved 401,
+/// [`EntraError::Forbidden`] ved 403,
+/// [`EntraError::UnexpectedResponse`] ved andre statuskoder,
+/// [`EntraError::Deserialize`] når JSON ikke kan parses,
+/// [`EntraError::NoSuchEmployeeId`] når ingen bruker treffer `employee_id`.
 pub async fn get_user_from_employee_id(
     access_token: SecretString,
     employee_id: &str,
@@ -52,6 +61,14 @@ pub async fn get_user_from_employee_id(
     }
 }
 
+/// Henter alle brukere på et koststed, med paginering.
+///
+/// # Errors
+/// [`EntraError::Network`] ved HTTP- eller body-lesing-feil,
+/// [`EntraError::Unauthorized`] ved 401,
+/// [`EntraError::Forbidden`] ved 403,
+/// [`EntraError::UnexpectedResponse`] ved andre statuskoder,
+/// [`EntraError::Deserialize`] når JSON eller en next-link-URL er ugyldig.
 pub async fn get_users_by_cost_center(
     access_token: SecretString,
     cost_center: &str,
@@ -146,7 +163,7 @@ mod tests {
 
     #[test]
     fn cost_center_query_escapes_odata_and_url_characters() {
-        let url = cost_center_url("123' or id ne 'x&$select=mail+#?").unwrap();
+        let url = cost_center_url("123' or id ne 'x&$select=mail+#?").expect("gyldig koststed-url");
         let query: Vec<_> = url.query_pairs().collect();
         assert_eq!(
             query,
@@ -176,14 +193,22 @@ mod tests {
             })
             .to_string(),
         )
-        .unwrap();
+        .expect("gyldig users-page");
         assert_eq!(page.value[0].id.as_deref(), Some("first"));
-        let url = graph_users_url(page.next_link.as_deref().unwrap()).unwrap();
+        let url = graph_users_url(
+            page.next_link
+                .as_deref()
+                .expect("forrige side har nextLink"),
+        )
+        .expect("gyldig graph-users-url");
         assert_eq!(url.as_str(), next);
-        assert_eq!(url.query_pairs().next().unwrap().1, "a+b/=");
+        assert_eq!(
+            url.query_pairs().next().expect("query-pair finnes").1,
+            "a+b/="
+        );
 
         for body in [r#"{"value":[]}"#, r#"{"value":[],"@odata.nextLink":null}"#] {
-            let page = users_page(StatusCode::OK, body).unwrap();
+            let page = users_page(StatusCode::OK, body).expect("gyldig users-page");
             assert!(page.value.is_empty());
             assert!(page.next_link.is_none());
         }

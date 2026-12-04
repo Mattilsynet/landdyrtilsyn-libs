@@ -33,6 +33,12 @@ impl KodeverkClient {
             kodenavn = %kodenavn
         )
     )]
+    /// Henter relatert kodeverk for et gitt kodeverk-begrep.
+    ///
+    /// # Errors
+    /// [`KodeverkError::Client`] ved nettverks- eller HTTP-feil,
+    /// [`KodeverkError::Http`] ved ikke-2xx-svar,
+    /// [`KodeverkError::Parse`] når responsen ikke kan deserialiseres.
     pub async fn get_relatert_kodeverk(
         &self,
         realtion_name: &str,
@@ -88,6 +94,12 @@ impl KodeverkClient {
 
         Ok(related_code_list_string)
     }
+    /// Henter en kode i et kodeverk.
+    ///
+    /// # Errors
+    /// [`KodeverkError::Client`] ved nettverks- eller HTTP-feil,
+    /// [`KodeverkError::Http`] ved ikke-2xx-svar,
+    /// [`KodeverkError::Parse`] når responsen ikke kan deserialiseres.
     pub async fn get_code(&self, code_type: &str, params: &CodeParams) -> KodeverkResult<Kodeverk> {
         let mut url = format!(
             "{}/kodeverk/code/{}",

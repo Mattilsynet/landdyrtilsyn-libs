@@ -99,8 +99,9 @@ mod tests {
             saksbehandler: "sb".to_string(),
             saksbehandler_enhet: "enhet".to_string(),
             tilgjengelighet: Tilgjengelighet::Skjermet {
-                tilgangskode: Tilgangskode::new("UO").unwrap(),
-                tilgangshjemmel: Tilgangshjemmel::new("Offl. § 13").unwrap(),
+                tilgangskode: Tilgangskode::new("UO").expect("gyldig tilgangskode"),
+                tilgangshjemmel: Tilgangshjemmel::new("Offl. § 13")
+                    .expect("gyldig tilgangshjemmel"),
             },
             dokumenter: Vec::<Dokument>::new(),
             sak_key: SakKey::ClientReference(Uuid::nil()),
@@ -117,14 +118,15 @@ mod tests {
                 parttype: Parttype::Person,
             },
         };
-        let value = serde_json::to_value(&cmd).unwrap();
+        let value = serde_json::to_value(&cmd).expect("serialisering av command skal lykkes");
         // tilgjengelighet er nested (eksternt tagget), avsender har navn+parttype.
         assert_eq!(
             value["tilgjengelighet"],
             json!({ "Skjermet": { "tilgangskode": "UO", "tilgangshjemmel": "Offl. § 13" } })
         );
         assert_eq!(value["avsender"]["parttype"], json!("Person"));
-        let back: OpprettInngåendeJournalpost = serde_json::from_value(value).unwrap();
+        let back: OpprettInngåendeJournalpost =
+            serde_json::from_value(value).expect("deserialisering av command skal lykkes");
         assert_eq!(back, cmd);
     }
 
@@ -135,21 +137,23 @@ mod tests {
             mottakere: vec![Utsendingsmottaker {
                 navn: "Bedrift AS".to_string(),
                 id: MottakerId::Virksomhet {
-                    organisasjonsnummer: Organisasjonsnummer::new("995298775").unwrap(),
+                    organisasjonsnummer: Organisasjonsnummer::new("995298775")
+                        .expect("gyldig organisasjonsnummer"),
                 },
                 adresse: Postadresse {
                     adresse: "Storgata 1".to_string(),
-                    postnummer: Postnummer::new("0350").unwrap(),
+                    postnummer: Postnummer::new("0350").expect("gyldig postnummer"),
                     poststed: "Oslo".to_string(),
                 },
             }],
         };
-        let value = serde_json::to_value(&cmd).unwrap();
+        let value = serde_json::to_value(&cmd).expect("serialisering av command skal lykkes");
         assert_eq!(
             value["mottakere"][0]["adresse"]["postnummer"],
             json!("0350")
         );
-        let back: OpprettUtgåendeJournalpostMedUtsending = serde_json::from_value(value).unwrap();
+        let back: OpprettUtgåendeJournalpostMedUtsending =
+            serde_json::from_value(value).expect("deserialisering av command skal lykkes");
         assert_eq!(back, cmd);
     }
 }

@@ -51,12 +51,16 @@ mod tests {
     fn hent_sak_med_journalposter_query_har_samme_key_shape_som_hent_sak() {
         let value = json!({ "key": { "type": "arkivId", "value": "2026/12345" } });
 
-        let query: HentSakMedJournalposterQuery = serde_json::from_value(value.clone()).unwrap();
+        let query: HentSakMedJournalposterQuery =
+            serde_json::from_value(value.clone()).expect("deserialisering av query skal lykkes");
 
         assert_eq!(
             query.key,
-            SakKey::ArkivId(Saksnummer::new("2026/12345").unwrap())
+            SakKey::ArkivId(Saksnummer::new("2026/12345").expect("gyldig saksnummer"))
         );
-        assert_eq!(serde_json::to_value(&query).unwrap(), value);
+        assert_eq!(
+            serde_json::to_value(&query).expect("serialisering av query skal lykkes"),
+            value
+        );
     }
 }

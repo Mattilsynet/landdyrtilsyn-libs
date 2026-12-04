@@ -16,6 +16,12 @@ use tracing::{self, instrument};
 /// ### Eksempel
 /// ``` let user: EntraUser = get_user(user_token:"2dfsalfga3hafks", include_groups:true); ```
 ///
+/// # Errors
+/// [`EntraError::MissingEnv`] når OBO-config mangler,
+/// [`EntraError::Network`] ved HTTP- eller body-lesing-feil,
+/// [`EntraError::Obo`] når OBO-exchange avvises,
+/// [`EntraError::Unauthorized`] / [`EntraError::Forbidden`] ved Graph-status,
+/// [`EntraError::UnexpectedResponse`] / [`EntraError::Deserialize`] ved andre feil.
 pub async fn get_user(user_token: &str, include_groups: bool) -> Result<GraphUser> {
     let secret_user_token = SecretString::from(user_token);
     let graph_token = exchange_for_graph_token_obo(&secret_user_token).await?;

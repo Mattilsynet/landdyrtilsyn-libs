@@ -105,6 +105,15 @@ impl ChunkedUploadClient {
         Self { client, config }
     }
 
+    /// Laster opp `request` i biter, med retry på session/chunk/commit.
+    ///
+    /// # Errors
+    /// [`UploadError::Configuration`] ved ugyldig client-config,
+    /// [`UploadError::Validation`] ved ugyldig request (id, digest, metadata) eller for stor upload,
+    /// [`UploadError::Rejected`] når serveren avviser (med `code`/`expected_index`),
+    /// [`UploadError::Transport`] ved NATS-request-feil,
+    /// [`UploadError::InvalidResponse`] ved ugyldig serverrespons,
+    /// [`UploadError::AttemptsExhausted`] når alle forsøk er brukt opp.
     pub async fn upload(&self, request: UploadRequest) -> Result<UploadReceipt, UploadError> {
         self.validate_config()?;
         let size = u64::try_from(request.bytes.len())

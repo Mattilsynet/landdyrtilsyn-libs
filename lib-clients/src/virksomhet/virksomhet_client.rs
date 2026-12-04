@@ -15,6 +15,12 @@ impl VirksomhetClient {
         }
     }
 
+    /// Henter en virksomhet basert på organisasjonsnummer.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar) eller
+    /// deserialiseringsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn get_virksomhet(&self, orgnr: String) -> Result<Virksomhet, ApiError> {
         let url = format!(
             "{}/virksomheter/orgnummer/{}",
@@ -51,6 +57,12 @@ impl VirksomhetClient {
         }
     }
 
+    /// Henter underenhetene til en virksomhet basert på organisasjonsnummer.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar) eller
+    /// deserialiseringsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn hent_underenheter_paa_virksomhet(
         &self,
         orgnr: String,

@@ -138,7 +138,10 @@ async fn henter_ansattnavn() {
     .await;
 
     assert_eq!(
-        ansatte.ansatt_navn("99990001").await.unwrap(),
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
         Some("Test Person En".to_string())
     );
 }
@@ -158,7 +161,10 @@ async fn henter_enhetsnavn() {
     .await;
 
     assert_eq!(
-        ansatte.enhet_navn("M10000").await.unwrap(),
+        ansatte
+            .enhet_navn("M10000")
+            .await
+            .expect("enhetsnavn-oppslag feilet"),
         Some("Seksjon En".to_string())
     );
 }
@@ -185,7 +191,10 @@ async fn hoyeste_sekvens_vinner_pa_samme_subject() {
     .await;
 
     assert_eq!(
-        ansatte.ansatt_navn("99990001").await.unwrap(),
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
         Some("Nytt Navn".to_string())
     );
 }
@@ -211,7 +220,10 @@ async fn hoyeste_sekvens_vinner_pa_tvers_av_enheter() {
     .await;
 
     assert_eq!(
-        ansatte.ansatt_navn("99990001").await.unwrap(),
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
         Some("Nytt Navn".to_string())
     );
 }
@@ -237,7 +249,10 @@ async fn nyere_ukjent_subject_vinner() {
     .await;
 
     assert_eq!(
-        ansatte.ansatt_navn("99990001").await.unwrap(),
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
         Some("Uten Enhet".to_string())
     );
 }
@@ -257,7 +272,10 @@ async fn deaktivert_ansatt_kan_slaas_opp() {
     .await;
 
     assert_eq!(
-        ansatte.ansatt_navn("99990001").await.unwrap(),
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
         Some("Test Person En".to_string())
     );
 }
@@ -278,7 +296,13 @@ async fn nyeste_melding_uten_navn_gir_none() {
     .await;
     publiser(&context, subject, payload(None, Some("Seksjon En"), true)).await;
 
-    assert_eq!(ansatte.ansatt_navn("99990001").await.unwrap(), None);
+    assert_eq!(
+        ansatte
+            .ansatt_navn("99990001")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
+        None
+    );
 }
 
 #[tokio::test]
@@ -295,8 +319,20 @@ async fn ingen_treff_gir_none() {
     )
     .await;
 
-    assert_eq!(ansatte.ansatt_navn("99990099").await.unwrap(), None);
-    assert_eq!(ansatte.enhet_navn("M99999").await.unwrap(), None);
+    assert_eq!(
+        ansatte
+            .ansatt_navn("99990099")
+            .await
+            .expect("ansattnavn-oppslag feilet"),
+        None
+    );
+    assert_eq!(
+        ansatte
+            .enhet_navn("M99999")
+            .await
+            .expect("enhetsnavn-oppslag feilet"),
+        None
+    );
 }
 
 #[tokio::test]
@@ -374,7 +410,11 @@ async fn henter_hele_ansattposten() {
     )
     .await;
 
-    let ansatt = ansatte.ansatt("99990001").await.unwrap().unwrap();
+    let ansatt = ansatte
+        .ansatt("99990001")
+        .await
+        .expect("ansatt-oppslag feilet")
+        .expect("ansatt-data mangler");
     assert_eq!(ansatt.account_enabled, Some(true));
     assert_eq!(ansatt.display_name.as_deref(), Some("Test Person En"));
     assert_eq!(ansatt.department.as_deref(), Some("seksjon en"));
@@ -385,7 +425,13 @@ async fn henter_hele_ansattposten() {
             .as_deref(),
         Some("M42210")
     );
-    assert_eq!(ansatte.ansatt("99990099").await.unwrap(), None);
+    assert_eq!(
+        ansatte
+            .ansatt("99990099")
+            .await
+            .expect("ansatt-oppslag feilet"),
+        None
+    );
 }
 
 #[tokio::test]
@@ -409,7 +455,11 @@ async fn ansatt_folger_flytting_til_ny_enhet() {
     )
     .await;
 
-    let ansatt = ansatte.ansatt("99990001").await.unwrap().unwrap();
+    let ansatt = ansatte
+        .ansatt("99990001")
+        .await
+        .expect("ansatt-oppslag feilet")
+        .expect("ansatt-data mangler");
     assert_eq!(ansatt.department.as_deref(), Some("Seksjon To"));
 }
 
@@ -460,7 +510,10 @@ async fn enhetsnavn_finnes_selv_om_noen_har_flyttet_ut() {
     .await;
 
     assert_eq!(
-        ansatte.enhet_navn("M10000").await.unwrap(),
+        ansatte
+            .enhet_navn("M10000")
+            .await
+            .expect("enhetsnavn-oppslag feilet"),
         Some("Seksjon En".to_string())
     );
 }
@@ -480,7 +533,13 @@ async fn enhet_der_alle_har_flyttet_ut_gir_none() {
     .await;
     publiser_flyttemarkor(&context, "ansatte.M10000.99990001").await;
 
-    assert_eq!(ansatte.enhet_navn("M10000").await.unwrap(), None);
+    assert_eq!(
+        ansatte
+            .enhet_navn("M10000")
+            .await
+            .expect("enhetsnavn-oppslag feilet"),
+        None
+    );
 }
 
 fn post(nr: &str, koststed: &str, enhet: &str, enabled: bool) -> serde_json::Value {
@@ -543,7 +602,10 @@ async fn alle_ansatte_gir_nyeste_aktive_post_per_ansatt() {
     let (ansatte, context) = jetstream(&server).await;
     organisasjon(&context).await;
 
-    let alle = ansatte.alle_ansatte().await.unwrap();
+    let alle = ansatte
+        .alle_ansatte()
+        .await
+        .expect("alle-ansatte-oppslag feilet");
 
     assert_eq!(ansattnumre(&alle), ["99990001", "99990002", "99990003"]);
     assert_eq!(alle[2].koststed(), Some("M42300"));
@@ -559,11 +621,21 @@ async fn ansatte_paa_koststed_og_i_avdeling() {
     organisasjon(&context).await;
 
     assert_eq!(
-        ansattnumre(&ansatte.ansatte_paa_koststed("M42210").await.unwrap()),
+        ansattnumre(
+            &ansatte
+                .ansatte_paa_koststed("M42210")
+                .await
+                .expect("koststed-oppslag feilet")
+        ),
         ["99990002"]
     );
     assert_eq!(
-        ansattnumre(&ansatte.ansatte_i_avdeling("M42200").await.unwrap()),
+        ansattnumre(
+            &ansatte
+                .ansatte_i_avdeling("M42200")
+                .await
+                .expect("avdelings-oppslag feilet")
+        ),
         ["99990001", "99990002"]
     );
 }
@@ -580,7 +652,7 @@ async fn enheter_med_aktive_ansatte() {
     let enheter: Vec<(String, String)> = ansatte
         .enheter()
         .await
-        .unwrap()
+        .expect("enhetsliste-oppslag feilet")
         .into_iter()
         .map(|enhet| (enhet.kode, enhet.navn))
         .collect();
@@ -632,18 +704,28 @@ async fn leder_for_seksjon_og_avdeling() {
     }
 
     assert_eq!(
-        ansattnumre(&ansatte.ledere_for_koststed("M42210").await.unwrap()),
+        ansattnumre(
+            &ansatte
+                .ledere_for_koststed("M42210")
+                .await
+                .expect("ledere-oppslag feilet")
+        ),
         ["99990004"]
     );
     assert_eq!(
-        ansattnumre(&ansatte.ledere_for_koststed("M42200").await.unwrap()),
+        ansattnumre(
+            &ansatte
+                .ledere_for_koststed("M42200")
+                .await
+                .expect("ledere-oppslag feilet")
+        ),
         ["99990002"]
     );
     assert!(
         ansatte
             .ledere_for_koststed("M42220")
             .await
-            .unwrap()
+            .expect("ledere-oppslag feilet")
             .is_empty()
     );
 }

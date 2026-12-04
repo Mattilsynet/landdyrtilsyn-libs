@@ -8,6 +8,9 @@ pub mod types;
 /// - ```email_subject``` er subjekt-feltet på eposten.
 /// - ```content_header``` er tittelen inne i eposten.
 /// - ```content_body``` er hovedteksten inne i eposten.
+///
+/// # Errors
+/// [`RequestError`] når NATS-request mot `map-mailer` feiler.
 pub async fn send_formatted_email(
     nats_client: Client,
     email_address: String,

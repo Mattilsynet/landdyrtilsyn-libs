@@ -9,10 +9,12 @@ workspace = true
 [dependencies]
 serde = { workspace = true }
 thiserror = { workspace = true}
+uuid = { workspace = true, optional = true }
+chrono = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
 
 [features]
-skuffen = []
+skuffen = ["dep:uuid", "dep:chrono"]
 default = []

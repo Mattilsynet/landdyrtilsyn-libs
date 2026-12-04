@@ -260,14 +260,14 @@ impl From<NySak> for ArkivSakArkivering {
 impl From<ArkivSakArkivering> for Sak {
     fn from(value: ArkivSakArkivering) -> Self {
         Sak {
-            sekvensnummer: value.noarksaksnummer.unwrap(),
-            saksaar: value.noarkaar.unwrap(),
+            sekvensnummer: value.noarksaksnummer.expect("sak mangler noarksaksnummer"),
+            saksaar: value.noarkaar.expect("sak mangler noarkaar"),
             tittel: if value.tilgangskode.as_ref().map(|k| k.id.as_str()) == Some("UO") {
                 value.tittel.uo_tittel()
             } else {
                 value.tittel.clone()
             },
-            enhet_id: remove_jens_suffix(value.mt_enhet.unwrap()),
+            enhet_id: remove_jens_suffix(value.mt_enhet.expect("sak mangler mt_enhet")),
             status: value
                 .status
                 .as_ref()
@@ -277,12 +277,22 @@ impl From<ArkivSakArkivering> for Sak {
                 .saksbehandler_id
                 .as_ref()
                 .map(|id| remove_jens_suffix(id.clone())),
-            skjermingshjemmel: value
-                .skjermingshjemmel
-                .map(|kodeverk| kodeverk.id.split('$').next_back().unwrap().to_string()),
-            tilgangskode: value
-                .tilgangskode
-                .map(|kodeverk| kodeverk.id.split('$').next_back().unwrap().to_string()),
+            skjermingshjemmel: value.skjermingshjemmel.map(|kodeverk| {
+                kodeverk
+                    .id
+                    .split('$')
+                    .next_back()
+                    .expect("kodeverk mangler id")
+                    .to_string()
+            }),
+            tilgangskode: value.tilgangskode.map(|kodeverk| {
+                kodeverk
+                    .id
+                    .split('$')
+                    .next_back()
+                    .expect("kodeverk mangler id")
+                    .to_string()
+            }),
             lukket: value.lukket,
         }
     }

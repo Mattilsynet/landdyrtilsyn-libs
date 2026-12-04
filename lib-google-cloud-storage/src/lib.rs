@@ -18,22 +18,26 @@ impl GcsClient {
             // Use default ADC; builder will find credentials automatically
             .build()
             .await
-            .unwrap();
+            .expect("failed to build Storage client from default ADC");
         let bucket = bucket.to_string();
         Self { client, bucket }
     }
 
     // Initialize with explicit service account credentials JSON from env var
     pub async fn with_credentials(env_var: &str, bucket: &str) -> GcsClient {
-        let google_credentials = env::var(env_var).unwrap();
-        let key: Value = serde_json::from_str(&google_credentials).unwrap();
-        let cred: Credentials = service_account::Builder::new(key).build().unwrap();
+        let google_credentials =
+            env::var(env_var).unwrap_or_else(|_| panic!("env variabelen {env_var} er ikke satt"));
+        let key: Value = serde_json::from_str(&google_credentials)
+            .expect("service account-credentials er ikke gyldig JSON");
+        let cred: Credentials = service_account::Builder::new(key)
+            .build()
+            .expect("kunne ikke bygge service account-credentials");
 
         let client = Storage::builder()
             .with_credentials(cred)
             .build()
             .await
-            .unwrap();
+            .expect("failed to build Storage client from credentials");
 
         let bucket = bucket.to_string();
         GcsClient { client, bucket }

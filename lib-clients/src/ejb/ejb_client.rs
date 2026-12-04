@@ -35,6 +35,13 @@ impl EjbClient {
             limit = %limit,
         )
     )]
+    /// Henter sykdomstilfeller for et gitt filter.
+    ///
+    /// # Errors
+    /// [`ApiError::ValidationError`] når filteret inneholder ugyldige felt eller ikke kan
+    /// serialiseres til URL, [`ApiError::ClientError`] ved nettverks-, HTTP- eller deserialiseringsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::RequestError`] ved feil i lesing av responsens innhold.
     pub async fn hent_tilfelle(
         &self,
         filter: HashMap<String, FilterCondition>,
@@ -99,6 +106,13 @@ impl EjbClient {
             dato = ?dato,
         )
     )]
+    /// Henter begrensninger for et gitt filter.
+    ///
+    /// # Errors
+    /// [`ApiError::ValidationError`] når filteret inneholder ugyldige felt eller ikke kan
+    /// serialiseres til URL, [`ApiError::ClientError`] ved nettverks-, HTTP- eller deserialiseringsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::RequestError`] ved feil i lesing av responsens innhold.
     pub async fn hent_begrensninger(
         &self,
         filter: HashMap<String, FilterCondition>,
@@ -166,6 +180,10 @@ pub enum FilterCondition {
     MultiOp(HashMap<String, Value>),
 }
 
+/// Validerer at alle nøkler i `input` finnes i `allowed_fields`.
+///
+/// # Errors
+/// [`ApiError::ValidationError`] når et felt i `input` ikke finnes i `allowed_fields`.
 pub fn validate_filter_map(
     input: HashMap<String, FilterCondition>,
     allowed_fields: &[&str],
@@ -180,6 +198,10 @@ pub fn validate_filter_map(
     Ok(input)
 }
 
+/// Bygger en query-URL med det gitte filteret og eventuell limit.
+///
+/// # Errors
+/// [`ApiError::ValidationError`] når `filters` ikke kan serialiseres til JSON.
 pub fn append_filter_to_url(
     base_url: &str,
     filters: &HashMap<String, FilterCondition>,

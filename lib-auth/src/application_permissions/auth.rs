@@ -31,6 +31,11 @@ impl AuthConfig {
         }
     }
 
+    /// Leser tenant/client-id/secret fra miljøvariabler.
+    ///
+    /// # Errors
+    /// [`Error::MissingEnvVariable`] når `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` eller
+    /// `AZURE_CLIENT_SECRET` mangler.
     pub fn from_env() -> Result<Self> {
         let tenant_id = std::env::var("AZURE_TENANT_ID")
             .map_err(|_| Error::MissingEnvVariable("AZURE_TENANT_ID is missing".to_string()))?;
@@ -55,11 +60,19 @@ impl AuthConfig {
 
     /// Fetch et application token for Microsoft Graph
     /// Bruker scope: https://graph.microsoft.com/.default
+    ///
+    /// # Errors
+    /// Samme feilbetingelser som [`fetch_token`].
     pub async fn fetch_graph_token(&self) -> Result<ApplicationAccessToken> {
         self.fetch_token(&["https://graph.microsoft.com/.default"])
             .await
     }
 
+    /// Henter et application token for de gitte scopes.
+    ///
+    /// # Errors
+    /// [`Error::ReqwestError`] ved HTTP-feil, [`Error::InternalError`] ved ikke-2xx-svar
+    /// eller feil i token-responsen.
     pub async fn fetch_token(&self, scopes: &[&str]) -> Result<ApplicationAccessToken> {
         let scope = scopes.join(" ");
         let form = [

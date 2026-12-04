@@ -7,6 +7,10 @@ use std::fmt;
 pub struct Tilgangskode(String);
 
 impl Tilgangskode {
+    /// Opprett en tilgangskode, validerer at den ikke er tom.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `kode` er tom eller bare whitespace.
     pub fn new(kode: impl Into<String>) -> Result<Self> {
         let kode = kode.into();
         if kode.trim().is_empty() {
@@ -46,6 +50,10 @@ impl From<Tilgangskode> for String {
 pub struct Tilgangshjemmel(String);
 
 impl Tilgangshjemmel {
+    /// Opprett en tilgangshjemmel, validerer at den ikke er tom.
+    ///
+    /// # Errors
+    /// [`SchemasError::ParseError`] når `hjemmel` er tom eller bare whitespace.
     pub fn new(hjemmel: impl Into<String>) -> Result<Self> {
         let hjemmel = hjemmel.into();
         if hjemmel.trim().is_empty() {
@@ -98,11 +106,15 @@ mod tests {
     fn tilgangskode_validering_og_bare_string_serde() {
         assert!(Tilgangskode::new("").is_err());
         assert!(Tilgangskode::new("   ").is_err());
-        let kode = Tilgangskode::new("UO").unwrap();
+        let kode = Tilgangskode::new("UO").expect("gyldig tilgangskode");
         assert_eq!(kode.as_str(), "UO");
         assert_eq!(kode.to_string(), "UO");
-        assert_eq!(serde_json::to_value(&kode).unwrap(), json!("UO"));
-        let back: Tilgangskode = serde_json::from_value(json!("UO")).unwrap();
+        assert_eq!(
+            serde_json::to_value(&kode).expect("serialisering av tilgangskode skal lykkes"),
+            json!("UO")
+        );
+        let back: Tilgangskode = serde_json::from_value(json!("UO"))
+            .expect("deserialisering av tilgangskode skal lykkes");
         assert_eq!(back, kode);
         assert!(serde_json::from_value::<Tilgangskode>(json!("")).is_err());
     }
@@ -110,29 +122,34 @@ mod tests {
     #[test]
     fn tilgangshjemmel_validering_og_bare_string_serde() {
         assert!(Tilgangshjemmel::new("").is_err());
-        let h = Tilgangshjemmel::new("Offl. § 13").unwrap();
+        let h = Tilgangshjemmel::new("Offl. § 13").expect("gyldig tilgangshjemmel");
         assert_eq!(h.as_str(), "Offl. § 13");
-        assert_eq!(serde_json::to_value(&h).unwrap(), json!("Offl. § 13"));
-        let back: Tilgangshjemmel = serde_json::from_value(json!("Offl. § 13")).unwrap();
+        assert_eq!(
+            serde_json::to_value(&h).expect("serialisering av tilgangshjemmel skal lykkes"),
+            json!("Offl. § 13")
+        );
+        let back: Tilgangshjemmel = serde_json::from_value(json!("Offl. § 13"))
+            .expect("deserialisering av tilgangshjemmel skal lykkes");
         assert_eq!(back, h);
     }
 
     #[test]
     fn tilgjengelighet_offentlig_er_bare_streng() {
         let t = Tilgjengelighet::Offentlig;
-        let value = serde_json::to_value(&t).unwrap();
+        let value = serde_json::to_value(&t).expect("serialisering av tilgjengelighet skal lykkes");
         assert_eq!(value, json!("Offentlig"));
-        let back: Tilgjengelighet = serde_json::from_value(value).unwrap();
+        let back: Tilgjengelighet =
+            serde_json::from_value(value).expect("deserialisering av tilgjengelighet skal lykkes");
         assert_eq!(back, t);
     }
 
     #[test]
     fn tilgjengelighet_skjermet_er_eksternt_tagget() {
         let t = Tilgjengelighet::Skjermet {
-            tilgangskode: Tilgangskode::new("UO").unwrap(),
-            tilgangshjemmel: Tilgangshjemmel::new("Offl. § 13").unwrap(),
+            tilgangskode: Tilgangskode::new("UO").expect("gyldig tilgangskode"),
+            tilgangshjemmel: Tilgangshjemmel::new("Offl. § 13").expect("gyldig tilgangshjemmel"),
         };
-        let value = serde_json::to_value(&t).unwrap();
+        let value = serde_json::to_value(&t).expect("serialisering av tilgjengelighet skal lykkes");
         assert_eq!(
             value,
             json!({
@@ -142,7 +159,8 @@ mod tests {
                 }
             })
         );
-        let back: Tilgjengelighet = serde_json::from_value(value).unwrap();
+        let back: Tilgjengelighet =
+            serde_json::from_value(value).expect("deserialisering av tilgjengelighet skal lykkes");
         assert_eq!(back, t);
     }
 

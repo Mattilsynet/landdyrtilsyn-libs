@@ -26,13 +26,29 @@ impl DokumentGeneratorClient {
         skip(self, interndokument),
         fields(request_id = %Uuid::new_v4())
     )]
+    /// Oppretter et internt dokument i PDF-format.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::RequestError`] ved feil i lesing av responsens innhold.
     pub async fn create_interndokument(&self, interndokument: InterntDokument) -> Result<Vec<u8>> {
         let json_body =
             serde_json::to_string(&interndokument).expect("Failed to serialize dokument");
 
         let mut headers = HeaderMap::new();
-        headers.insert(ACCEPT, "application/pdf".parse().unwrap());
-        headers.insert(CONTENT_TYPE, "application/json".parse().unwrap());
+        headers.insert(
+            ACCEPT,
+            "application/pdf"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
+        headers.insert(
+            CONTENT_TYPE,
+            "application/json"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
 
         let request = self
             .api_client
@@ -68,12 +84,28 @@ impl DokumentGeneratorClient {
         skip(self, vedlegg),
         fields(request_id = %Uuid::new_v4())
     )]
+    /// Oppretter et vedleggsdokument i PDF-format.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering,
+    /// [`ApiError::RequestError`] ved feil i lesing av responsens innhold.
     pub async fn create_vedlegg(&self, vedlegg: VedleggDokument) -> Result<Vec<u8>> {
         let json_body = serde_json::to_string(&vedlegg).expect("Failed to serialize dokument");
 
         let mut headers = HeaderMap::new();
-        headers.insert(ACCEPT, "application/pdf".parse().unwrap());
-        headers.insert(CONTENT_TYPE, "application/json".parse().unwrap());
+        headers.insert(
+            ACCEPT,
+            "application/pdf"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
+        headers.insert(
+            CONTENT_TYPE,
+            "application/json"
+                .parse()
+                .expect("statisk headerverdi er gyldig"),
+        );
 
         let request = self
             .api_client

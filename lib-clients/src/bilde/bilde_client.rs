@@ -15,6 +15,11 @@ impl BildeClient {
         }
     }
 
+    /// Henter et bilde og returnerer bytes sammen med innholdstypen.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn hent_bilde(
         &self,
         bilde_id: String,
@@ -68,6 +73,11 @@ impl BildeClient {
         }
     }
 
+    /// Henter et hvittkjøtt-bilde med filteret `MAKKS_HK`.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn hent_bilde_hvittkjott(
         &self,
         bilde_id: String,
@@ -79,6 +89,11 @@ impl BildeClient {
         Ok(bilder)
     }
 
+    /// Henter et rødtkjøtt-bilde med filteret `MAKKS`.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks-, HTTP- (inkl. ikke-2xx-svar) eller respons-lesingsfeil,
+    /// [`ApiError::AuthError`] når token-refresh ikke gir gyldig autentisering.
     pub async fn hent_bilde_rodtkjott(
         &self,
         bilde_id: String,
@@ -90,6 +105,11 @@ impl BildeClient {
         Ok(bilder)
     }
 
+    /// Henter metadata for et bilde.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres til [`ImageMetaData`].
     pub async fn hent_bilde_metadata(
         &self,
         bilde_id: String,
@@ -129,6 +149,11 @@ impl BildeClient {
         }
     }
 
+    /// Henter metadata for et rødtkjøtt-bilde med filteret `MAKKS`.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres til [`ImageMetaData`].
     pub async fn hent_bilde_metadata_rodtkjott(&self, bilde_id: String) -> Result<ImageMetaData> {
         let bilde_meta_data = self
             .hent_bilde_metadata(bilde_id, "MAKKS".to_string())
@@ -136,6 +161,11 @@ impl BildeClient {
         Ok(bilde_meta_data)
     }
 
+    /// Henter metadata for et hvittkjøtt-bilde med filteret `MAKKS_HK`.
+    ///
+    /// # Errors
+    /// [`ApiError::ClientError`] ved nettverks- eller HTTP-feil (inkl. ikke-2xx-svar),
+    /// [`ApiError::ParseError`] når responsen ikke kan deserialiseres til [`ImageMetaData`].
     pub async fn hent_bilde_metadata_hvittkjott(&self, bilde_id: String) -> Result<ImageMetaData> {
         let bilde_meta_data = self
             .hent_bilde_metadata(bilde_id, "MAKKS_HK".to_string())

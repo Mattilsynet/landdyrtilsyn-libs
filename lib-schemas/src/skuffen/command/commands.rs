@@ -35,6 +35,9 @@ pub struct CommandSequence(Vec<CommandEnvelope<Command>>);
 
 impl CommandSequence {
     /// Lag en sequence, reject empty lists.
+    ///
+    /// # Errors
+    /// [`SchemasError::ValidationError`] når `commands` er tom.
     pub fn new(commands: Vec<CommandEnvelope<Command>>) -> Result<Self> {
         if commands.is_empty() {
             return Err(SchemasError::ValidationError(
@@ -126,13 +129,16 @@ mod tests {
 
     #[test]
     fn arkivering_kvittering_ok_uses_default_externally_tagged_shape() {
-        let first_command_id = Uuid::parse_str("00000000-0000-0000-0000-000000000001").unwrap();
-        let second_command_id = Uuid::parse_str("00000000-0000-0000-0000-000000000002").unwrap();
+        let first_command_id =
+            Uuid::parse_str("00000000-0000-0000-0000-000000000001").expect("gyldig uuid");
+        let second_command_id =
+            Uuid::parse_str("00000000-0000-0000-0000-000000000002").expect("gyldig uuid");
         let kvittering = ArkiveringKvittering::Ok {
             command_ids: vec![first_command_id, second_command_id],
         };
 
-        let value = serde_json::to_value(&kvittering).unwrap();
+        let value =
+            serde_json::to_value(&kvittering).expect("serialisering av kvittering skal lykkes");
 
         assert_eq!(
             value,
@@ -146,7 +152,8 @@ mod tests {
             })
         );
 
-        let roundtrip: ArkiveringKvittering = serde_json::from_value(value).unwrap();
+        let roundtrip: ArkiveringKvittering =
+            serde_json::from_value(value).expect("deserialisering av kvittering skal lykkes");
         assert_eq!(roundtrip, kvittering);
     }
 
@@ -156,7 +163,8 @@ mod tests {
             message: "Invalid command sequence".to_string(),
         };
 
-        let value = serde_json::to_value(&kvittering).unwrap();
+        let value =
+            serde_json::to_value(&kvittering).expect("serialisering av kvittering skal lykkes");
 
         assert_eq!(
             value,
@@ -167,7 +175,8 @@ mod tests {
             })
         );
 
-        let roundtrip: ArkiveringKvittering = serde_json::from_value(value).unwrap();
+        let roundtrip: ArkiveringKvittering =
+            serde_json::from_value(value).expect("deserialisering av kvittering skal lykkes");
         assert_eq!(roundtrip, kvittering);
     }
 }
